@@ -5,23 +5,19 @@
 
 ### Featured work
 
-<p>
-<a href="https://github.com/hyuuuan/OBRA">
+<a href="https://github.com/kntucky-y?tab=repositories">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/card-obra-dark.webp" />
-    <img src=".github/readme/card-obra-light.webp" width="100%" alt="O.B.R.A. A thesis game in Godot: draw a creature and become it, or draw an object and use it. A CNN recognises the sketch and ConceptNet gives it abilities." />
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/carousel-dark.svg" />
+    <img src=".github/readme/carousel-light.svg" width="100%" alt="Project carousel. O.B.R.A.: a thesis game in Godot where you draw a creature to become it or an object to use it. Moodiary: mood tracking and journaling in Flutter with AI insights. PickleWhere: find and book pickleball courts across Metro Cebu, built with Next.js. CR8: a Cebu artist marketplace in React and PHP. Minima Timer: a minimal React countdown timer." />
   </picture>
 </a>
-</p>
 
-<p>
-  <a href="https://github.com/kntucky-y/Moodiary"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/card-moodiary-dark.webp" /><img src=".github/readme/card-moodiary-light.webp" width="50%" alt="Moodiary. Mood tracking and journaling in Flutter with AI insights, a mood calendar, friends and forums." /></picture></a><!--
-  --><a href="https://picklewhere.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/card-picklewhere-dark.webp" /><img src=".github/readme/card-picklewhere-light.webp" width="50%" alt="PickleWhere. Find and book pickleball courts across Metro Cebu, built with Next.js." /></picture></a>
-</p>
-
-<p>
-  <a href="https://github.com/kntucky-y/CR8"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/card-cr8-dark.webp" /><img src=".github/readme/card-cr8-light.webp" width="50%" alt="CR8. A Cebu artist marketplace with a storefront and an admin dashboard, built with React and PHP." /></picture></a><!--
-  --><a href="https://github.com/kntucky-y/Minima-Timer"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/card-minima-dark.webp" /><img src=".github/readme/card-minima-light.webp" width="50%" alt="Minima Timer. A minimal React countdown timer with circular progress and a soft bell." /></picture></a>
+<p align="center">
+  <a href="https://github.com/hyuuuan/OBRA"><b>O.B.R.A.</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/kntucky-y/Moodiary"><b>Moodiary</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://picklewhere.vercel.app"><b>PickleWhere</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/kntucky-y/CR8"><b>CR8</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/kntucky-y/Minima-Timer"><b>Minima Timer</b></a>
 </p>
 
 ### Toolbox
