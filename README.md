@@ -23,15 +23,9 @@
 ### Toolbox
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=ts%2Cjs%2Cpy%2Cdart%2Cjava%2Ccs%2Cphp%2Cc%2Creact%2Cnextjs%2Cflutter%2Cnodejs%2Cexpress%2Ctailwind%2Cvite%2Cdotnet%2Cgodot%2Cpytorch%2Cfastapi%2Cmongodb%2Cfirebase%2Cvercel%2Cgit%2Cgithub%2Cvscode%2Cpostman&perline=13&theme=dark" />
-  <img src="https://skillicons.dev/icons?i=ts,js,py,dart,java,cs,php,c,react,nextjs,flutter,nodejs,express,tailwind,vite,dotnet,godot,pytorch,fastapi,mongodb,firebase,vercel,git,github,vscode,postman&perline=13&theme=light" alt="TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Flutter, Node.js, Express, Tailwind, Vite, .NET, Godot, PyTorch, FastAPI, MongoDB, Firebase, Vercel, Git, GitHub, VS Code, Postman" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stack-dark.svg" />
+  <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack slideshow. Languages: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C. Web: React, Next.js, Tailwind, Vite, HTML, CSS. Mobile and games: Flutter, .NET MAUI, Godot. Backend and data: Node.js, Express, FastAPI, MongoDB, Firebase, Socket.io, Mongoose. AI and machine learning: PyTorch, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude. Cloud and tools: Vercel, Git, GitHub, VS Code, Postman, DigitalOcean, Render, Railway. APIs: Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
 </picture>
-
-<p>
-  <b>AI and LLMs</b>&nbsp;&nbsp;Groq · Llama · Gemini · GPT · Claude<br />
-  <b>Cloud</b>&nbsp;&nbsp;Vercel · DigitalOcean App Platform · Render · Railway<br />
-  <b>APIs</b>&nbsp;&nbsp;Google Places · OpenStreetMap · Firebase Cloud Messaging · Resend
-</p>
 
 ### Right now
 
