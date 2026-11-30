@@ -24,7 +24,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stack-dark.svg" />
-  <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack slideshow. Languages: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C. Web: React, Next.js, Tailwind, Vite, HTML, CSS. Mobile and games: Flutter, .NET MAUI, Godot. Backend and data: Node.js, Express, FastAPI, MongoDB, Firebase, Socket.io, Mongoose. AI and machine learning: PyTorch, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude. Cloud and tools: Vercel, Git, GitHub, VS Code, Postman, DigitalOcean, Render, Railway. APIs: Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
+  <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack, scrolling: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
 </picture>
 
 ### Right now

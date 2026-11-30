@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the animated README images: the project carousel and the tech stack slideshow.
+"""Build the animated README images: the project carousel and the tech stack marquee.
 
 GitHub strips JavaScript and CSS from READMEs, but an SVG shown through <img> keeps its own
 CSS animations. So both "interactive" pieces are self-contained SVGs with every image and font
@@ -26,13 +26,11 @@ EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
 
 THEMES = {
     "light": {
-        "surface": "#ffffff", "border": "#d8dee4", "text": "#1f2328", "muted": "#59636e",
-        "track": "#e6eaef", "accent": "#1a8a57", "dot": "#d0d7de",
+        "muted": "#59636e", "accent": "#1a8a57", "dot": "#d0d7de",
         "chip_bg": "#eef2f5", "chip_border": "#d8dee5", "chip_text": "#1f2328",
     },
     "dark": {
-        "surface": "#161c23", "border": "#2b3138", "text": "#eef2f6", "muted": "#9198a1",
-        "track": "#2d343d", "accent": "#36d589", "dot": "#30363d",
+        "muted": "#9198a1", "accent": "#36d589", "dot": "#30363d",
         "chip_bg": "#262c35", "chip_border": "#2f3640", "chip_text": "#f1f7fc",
     },
 }
@@ -40,20 +38,20 @@ THEMES = {
 # Order is the carousel order. Card art lives next to the README as card-<slug>-<theme>.webp.
 PROJECTS = ["obra-half", "moodiary", "picklewhere", "cr8", "minima"]
 
-# (title, [(skillicons id, label)], [chips]) per slide.
-STACK = [
-    ("Languages", [("ts", "TypeScript"), ("js", "JavaScript"), ("py", "Python"), ("dart", "Dart"),
-                   ("java", "Java"), ("cs", "C#"), ("php", "PHP"), ("c", "C")], []),
-    ("Web", [("react", "React"), ("nextjs", "Next.js"), ("tailwind", "Tailwind"), ("vite", "Vite"),
-             ("html", "HTML"), ("css", "CSS")], []),
-    ("Mobile & games", [("flutter", "Flutter"), ("dotnet", ".NET MAUI"), ("godot", "Godot")], []),
-    ("Backend & data", [("nodejs", "Node.js"), ("express", "Express"), ("fastapi", "FastAPI"),
-                        ("mongodb", "MongoDB"), ("firebase", "Firebase")], ["Socket.io", "Mongoose"]),
-    ("AI & machine learning", [("pytorch", "PyTorch")],
-     ["ONNX", "ConceptNet", "Groq", "Llama", "Gemini", "GPT", "Claude"]),
-    ("Cloud & tools", [("vercel", "Vercel"), ("git", "Git"), ("github", "GitHub"), ("vscode", "VS Code"),
-                       ("postman", "Postman")], ["DigitalOcean", "Render", "Railway"]),
-    ("APIs", [], ["Google Places", "OpenStreetMap", "Firebase Cloud Messaging", "Resend"]),
+# Marquee top row: (skillicons id, label).
+ICONS = [
+    ("ts", "TypeScript"), ("js", "JavaScript"), ("py", "Python"), ("dart", "Dart"), ("java", "Java"),
+    ("cs", "C#"), ("php", "PHP"), ("c", "C"), ("react", "React"), ("nextjs", "Next.js"),
+    ("tailwind", "Tailwind"), ("vite", "Vite"), ("html", "HTML"), ("css", "CSS"), ("flutter", "Flutter"),
+    ("dotnet", ".NET MAUI"), ("godot", "Godot"), ("nodejs", "Node.js"), ("express", "Express"),
+    ("fastapi", "FastAPI"), ("mongodb", "MongoDB"), ("firebase", "Firebase"), ("pytorch", "PyTorch"),
+    ("vercel", "Vercel"), ("git", "Git"), ("github", "GitHub"), ("vscode", "VS Code"), ("postman", "Postman"),
+]
+
+# Marquee bottom row: tools skillicons has no icon for, shown as text chips.
+CHIPS = [
+    "Socket.io", "Mongoose", "ONNX", "ConceptNet", "Groq", "Llama", "Gemini", "GPT", "Claude",
+    "DigitalOcean", "Render", "Railway", "Google Places", "OpenStreetMap", "Firebase Cloud Messaging", "Resend",
 ]
 
 
@@ -156,95 +154,69 @@ def carousel(theme: str) -> str:
 """
 
 
-# --- Tech stack slideshow ---------------------------------------------------------------------
-# One category per slide, with a stories-style segmented progress bar along the top.
+# --- Tech stack marquee -----------------------------------------------------------------------
+# Two rows that scroll forever in opposite directions. Each row is drawn once in <defs> and
+# placed twice end to end, so sliding it by exactly one copy's width loops without a seam.
 
 def stack(theme: str) -> str:
     c = THEMES[theme]
-    n = len(STACK)
-    step = 3.2
-    cycle = step * n
-    win = 100 / n
-    w, h, pad = 1000, 380, 40
-    inner = w - 2 * pad
-    seg_gap = 8
-    seg_w = (inner - (n - 1) * seg_gap) / n
-    tile, tile_gap = 92, 26
+    w, h = 1000, 196
+    speed = 48  # user units per second, the same for both rows so they feel like one belt
+    tile, tile_gap = 80, 36
     mono_size = 17
     mono_adv = 0.6 * mono_size  # JetBrains Mono advance is 600/1000 em
-    chip_h, chip_pad, chip_gap = 40, 18, 10
+    chip_h, chip_pad, chip_gap = 40, 18, 14
+    chips_y = 148
+    sans = "Inter,-apple-system,'Segoe UI',sans-serif"
+    mono = "'JetBrains Mono',ui-monospace,Menlo,monospace"
 
-    css = [
-        font_faces(),
-        f"text{{font-family:Inter,-apple-system,'Segoe UI',sans-serif}}",
-        f".mono{{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-weight:500}}",
-        # The next slide starts entering (at the end of its cycle) while the current one leaves,
-        # so the two cross over instead of leaving an empty frame between them.
-        f".s{{opacity:0;animation:slide {cycle}s {EASE} infinite}}.s0{{opacity:1}}",
-        f"@keyframes slide{{0%{{opacity:1;transform:translate(0px,0px)}}{pct(win - 1.8)}{{opacity:1;transform:translate(0px,0px)}}"
-        f"{pct(win)}{{opacity:0;transform:translate(-24px,0px)}}{pct(100 - 2.2)}{{opacity:0;transform:translate(24px,0px)}}"
-        f"100%{{opacity:1;transform:translate(0px,0px)}}}}",
-        f".t{{animation:rise {cycle}s {EASE} infinite backwards}}",
-        f"@keyframes rise{{0%{{opacity:1;transform:translate(0px,0px)}}{pct(win)}{{opacity:1;transform:translate(0px,0px)}}"
-        f"{pct(win + 0.1)}{{opacity:0;transform:translate(0px,14px)}}{pct(100 - 2.2)}{{opacity:0;transform:translate(0px,14px)}}"
-        f"100%{{opacity:1;transform:translate(0px,0px)}}}}",
-        ".f{transform:scaleX(0)}.f0{transform:scaleX(1)}",
-    ]
-    for i in range(n):
-        a, b = i * win, (i + 1) * win
-        css.append(
-            f".f{i}{{animation:seg{i} {cycle}s linear infinite}}"
-            f"@keyframes seg{i}{{0%{{transform:scaleX(0)}}{pct(a)}{{transform:scaleX(0)}}"
-            f"{pct(b)}{{transform:scaleX(1)}}99.99%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}"
+    icons = []
+    for i, (icon, label) in enumerate(ICONS):
+        href = data_uri(SRC / f"icons/{icon}-{theme}.svg", "image/svg+xml")
+        icons.append(
+            f'<g transform="translate({i * (tile + tile_gap)} 8)"><image href="{href}" width="{tile}" height="{tile}"/>'
+            f'<text x="{tile / 2}" y="{tile + 28}" text-anchor="middle" font-family="{sans}" font-size="16" '
+            f'font-weight="500" fill="{c["muted"]}">{escape(label)}</text></g>'
         )
-    css.append("@media (prefers-reduced-motion:reduce){.s,.t,.f{animation:none}}")
+    icons_w = len(ICONS) * (tile + tile_gap)
 
-    segs = []
-    for i in range(n):
-        x = pad + i * (seg_w + seg_gap)
-        segs.append(
-            f'<rect x="{x:.2f}" y="40" width="{seg_w:.2f}" height="6" rx="3" fill="{c["track"]}"/>'
-            f'<g transform="translate({x:.2f} 40)"><rect class="f f{i}" width="{seg_w:.2f}" height="6" rx="3" fill="{c["accent"]}"/></g>'
+    chips, x = [], 0.0
+    for chip in CHIPS:
+        cw = len(chip) * mono_adv + 2 * chip_pad
+        chips.append(
+            f'<g transform="translate({x:.1f} 0)">'
+            f'<rect x="0.75" y="0.75" width="{cw - 1.5:.1f}" height="{chip_h - 1.5}" rx="{chip_h / 2}" '
+            f'fill="{c["chip_bg"]}" stroke="{c["chip_border"]}" stroke-width="1.5"/>'
+            f'<text x="{chip_pad}" y="26" font-family="{mono}" font-weight="500" font-size="{mono_size}" '
+            f'fill="{c["chip_text"]}">{escape(chip)}</text></g>'
         )
+        x += cw + chip_gap
+    chips_w = round(x, 1)
 
-    slides = []
-    for i, (title, tiles, chips) in enumerate(STACK):
-        delay = -((n - i) % n) * step
-        parts = [
-            f'<text class="mono" x="{pad}" y="96" font-size="{mono_size}" fill="{c["muted"]}">{i + 1:02d} / {n:02d}</text>',
-            f'<text x="{pad - 2}" y="142" font-size="40" font-weight="600" letter-spacing="-0.8" fill="{c["text"]}">{escape(title)}</text>',
-        ]
-        k = 0
-        for j, (icon, label) in enumerate(tiles):
-            x = pad + j * (tile + tile_gap)
-            href = data_uri(SRC / f"icons/{icon}-{theme}.svg", "image/svg+xml")
-            parts.append(
-                f'<g transform="translate({x} 172)"><g class="t" style="animation-delay:{delay + k * 0.06:.2f}s">'
-                f'<image href="{href}" width="{tile}" height="{tile}"/>'
-                f'<text x="{tile / 2}" y="{tile + 30}" text-anchor="middle" font-size="17" font-weight="500" fill="{c["muted"]}">{escape(label)}</text>'
-                f"</g></g>"
-            )
-            k += 1
-        cx, cy = pad, 318 if tiles else 172
-        for chip in chips:
-            cw = len(chip) * mono_adv + 2 * chip_pad
-            parts.append(
-                f'<g transform="translate({cx:.1f} {cy})"><g class="t" style="animation-delay:{delay + k * 0.06:.2f}s">'
-                f'<rect x="0.75" y="0.75" width="{cw - 1.5:.1f}" height="{chip_h - 1.5}" rx="{chip_h / 2}" '
-                f'fill="{c["chip_bg"]}" stroke="{c["chip_border"]}" stroke-width="1.5"/>'
-                f'<text class="mono" x="{chip_pad}" y="26" font-size="{mono_size}" fill="{c["chip_text"]}">{escape(chip)}</text>'
-                f"</g></g>"
-            )
-            cx += cw + chip_gap
-            k += 1
-        slides.append(f'<g class="s s{i}" style="animation-delay:{delay:g}s">{"".join(parts)}</g>')
-
+    css = (
+        font_faces()
+        + f".r1{{animation:left {icons_w / speed:.2f}s linear infinite}}"
+        + f"@keyframes left{{from{{transform:translate(0px,0px)}}to{{transform:translate(-{icons_w}px,0px)}}}}"
+        + f".r2{{animation:right {chips_w / speed:.2f}s linear infinite}}"
+        + f"@keyframes right{{from{{transform:translate(-{chips_w}px,0px)}}to{{transform:translate(0px,0px)}}}}"
+        + "@media (prefers-reduced-motion:reduce){.r1,.r2{animation:none}}"
+    )
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
 <title>Tech stack</title>
-<defs><style>{''.join(css)}</style></defs>
-<rect x="0.75" y="0.75" width="{w - 1.5}" height="{h - 1.5}" rx="28" fill="{c["surface"]}" stroke="{c["border"]}" stroke-width="1.5"/>
-{''.join(segs)}
-{''.join(slides)}
+<defs>
+<style>{css}</style>
+<g id="icons">{''.join(icons)}</g>
+<g id="chips">{''.join(chips)}</g>
+<linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff"/>
+<stop offset="0.88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<mask id="fade"><rect width="{w}" height="{h}" fill="url(#edge)"/></mask>
+</defs>
+<g mask="url(#fade)">
+<g class="r1"><use href="#icons"/><use href="#icons" x="{icons_w}"/></g>
+<g transform="translate(0 {chips_y})"><g class="r2"><use href="#chips"/><use href="#chips" x="{chips_w}"/></g></g>
+</g>
 </svg>
 """
 
