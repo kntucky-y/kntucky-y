@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Renders card-obra-half-{light,dark}.webp in the same 900x680 format as the other
+  half cards, so the carousel can show every project at one size. It borrows the
+  Moodiary card as a frame (border, radius, padding) and paints O.B.R.A. over it.
+  Rendered by `python3 build.py --obra` with headless Chrome: obra-card.html?theme=light|dark
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/jbmono-latin.woff2") format("woff2"); font-weight: 500; }
+  :root {
+    --bg: #ffffff; --title: #1b1d20; --desc: #555b63; --kicker: #1a8a57;
+    --chip-bg: #eef2f5; --chip-border: #d8dee5; --chip-text: #1b1f23; --arrow: #576068;
+  }
+  :root[data-theme="dark"] {
+    --bg: #161c23; --title: #f4f9fd; --desc: #989fa5; --kicker: #36d589;
+    --chip-bg: #262c35; --chip-border: #2f3640; --chip-text: #f1f7fc; --arrow: #9399a0;
+  }
+  html, body { margin: 0; background: transparent; }
+  .card { position: relative; width: 900px; height: 680px; background-size: 900px 680px; }
+  /* Cover the borrowed card's screenshot and text, leaving its border and corners. */
+  .shot {
+    position: absolute; left: 33px; top: 13px; width: 834px; height: 338px; border-radius: 25px;
+    background-image: url("../card-obra-dark.webp");
+    /* Crop of the wide O.B.R.A. card: x 30..720, y 22..301 of 1800x600, scaled to fit. */
+    background-size: 2174px 725px; background-position: -36px -27px;
+  }
+  .text { position: absolute; left: 30px; top: 356px; width: 840px; height: 312px; background: var(--bg); }
+  .kicker {
+    position: absolute; left: 68px; top: 388px; font: 500 20px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.16em; color: var(--kicker);
+  }
+  .title {
+    position: absolute; left: 68px; top: 424px; font: 700 39px/1.2 "Inter", sans-serif;
+    letter-spacing: -0.02em; color: var(--title); display: flex; align-items: center; gap: 22px;
+  }
+  .title svg { width: 18px; height: 18px; margin-top: 4px; }
+  .desc {
+    position: absolute; left: 69px; top: 489px; width: 770px; font: 400 27px/39px "Inter", sans-serif;
+    color: var(--desc);
+  }
+  .chips { position: absolute; left: 68px; top: 592px; display: flex; gap: 10px; }
+  .chip {
+    height: 36px; padding: 0 19px; border: 2px solid var(--chip-border); border-radius: 20px;
+    background: var(--chip-bg); color: var(--chip-text); font: 600 21px/36px "Inter", sans-serif;
+  }
+</style>
+<script>
+  const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+</script>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="shot" id="shot"></div>
+    <div class="text"></div>
+    <div class="kicker">THESIS · 2D ADVENTURE GAME</div>
+    <div class="title">O.B.R.A.
+      <svg viewBox="0 0 18 18" fill="none" stroke="var(--arrow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 15 3M6 3h9v9"/></svg>
+    </div>
+    <div class="desc">Draw a creature to become it, or an object to use it. A CNN reads the sketch and ConceptNet gives it powers.</div>
+    <div class="chips"><span class="chip">Godot</span><span class="chip">Python</span><span class="chip">PyTorch</span><span class="chip">ONNX</span></div>
+  </div>
+  <script>
+    document.getElementById("card").style.backgroundImage = `url("../card-moodiary-${theme}.webp")`;
+    // The light wide card washes its right edge toward white, so both themes crop the dark one.
+  </script>
+</body>
+</html>
