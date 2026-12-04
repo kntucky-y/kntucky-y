@@ -230,35 +230,32 @@ def stack(theme: str) -> str:
 """
 
 
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
+def render_webp(page: str, query: dict[str, str], size: str, out: Path) -> None:
+    """Screenshot src/<page>?<query> in headless Chrome at <size> and save it to <out> as WebP."""
+    png = SRC / f"{out.stem}.png"
+    subprocess.run([
+        CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+        "--default-background-color=00000000", "--force-device-scale-factor=1", f"--window-size={size}",
+        "--virtual-time-budget=3000", f"--screenshot={png}", f"{(SRC / page).as_uri()}?{urlencode(query)}",
+    ], check=True, capture_output=True)
+    subprocess.run(["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", str(png), "-o", str(out)], check=True)
+    png.unlink()
+    print(f"{out.relative_to(OUT.parent.parent)}  {out.stat().st_size / 1024:.0f} KB")
+
+
 def render_obra_card() -> None:
-    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     for theme in THEMES:
-        png = SRC / f"obra-{theme}.png"
-        subprocess.run([
-            chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-            "--default-background-color=00000000", "--force-device-scale-factor=1", "--window-size=900,680",
-            "--virtual-time-budget=3000", f"--screenshot={png}", f"{(SRC / 'obra-card.html').as_uri()}?theme={theme}",
-        ], check=True, capture_output=True)
-        subprocess.run(["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", str(png),
-                        "-o", str(OUT / f"card-obra-half-{theme}.webp")], check=True)
-        png.unlink()
+        render_webp("obra-card.html", {"theme": theme}, "900,680", OUT / f"card-obra-half-{theme}.webp")
 
 
 def render_thumbs() -> None:
-    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     for name, card, title in THUMBS:
         for theme in THEMES:
-            png = SRC / f"thumb-{name}-{theme}.png"
-            query = urlencode({"card": card, "name": title, "theme": theme})
-            subprocess.run([
-                chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-                "--default-background-color=00000000", "--force-device-scale-factor=1", "--window-size=480,300",
-                "--virtual-time-budget=3000", f"--screenshot={png}", f"{(SRC / 'thumb.html').as_uri()}?{query}",
-            ], check=True, capture_output=True)
-            out = OUT / f"thumb-{name}-{theme}.webp"
-            subprocess.run(["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", str(png), "-o", str(out)], check=True)
-            png.unlink()
-            print(f"{out.relative_to(OUT.parent.parent)}  {out.stat().st_size / 1024:.0f} KB")
+            query = {"card": card, "name": title, "theme": theme}
+            render_webp("thumb.html", query, "480,300", OUT / f"thumb-{name}-{theme}.webp")
 
 
 def main() -> None:
