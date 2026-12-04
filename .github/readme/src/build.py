@@ -39,12 +39,12 @@ THEMES = {
 }
 
 # Order is the carousel order. Card art lives next to the README as card-<slug>-<theme>.webp.
-PROJECTS = ["obra-half", "moodiary", "picklewhere", "cr8", "minima"]
+PROJECTS = ["obra-half", "stillwater", "moodiary", "picklewhere", "cr8", "minima"]
 
 # The linked strip under the carousel: (file name, card slug, title). GitHub shows the carousel
 # as one <img>, so it cannot link a slide; each project needs its own image to click.
 THUMBS = [
-    ("obra", "obra-half", "O.B.R.A."), ("moodiary", "moodiary", "Moodiary"),
+    ("obra", "obra-half", "O.B.R.A."), ("stillwater", "stillwater", "Stillwater"), ("moodiary", "moodiary", "Moodiary"),
     ("picklewhere", "picklewhere", "PickleWhere"), ("cr8", "cr8", "CR8"), ("minima", "minima", "Minima Timer"),
 ]
 
