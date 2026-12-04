@@ -7,6 +7,7 @@ embedded as a data URI (an SVG loaded as an image cannot fetch anything).
 
     python3 .github/readme/src/build.py           # rebuild the four SVGs
     python3 .github/readme/src/build.py --obra    # also re-render card-obra-half-*.webp (needs Chrome + cwebp)
+    python3 .github/readme/src/build.py --stillwater  # also re-render card-stillwater-*.webp (needs Chrome + cwebp)
     python3 .github/readme/src/build.py --thumbs  # also re-render thumb-*.webp (needs Chrome + cwebp)
 
 Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter and JetBrains Mono (OFL).
@@ -251,6 +252,11 @@ def render_obra_card() -> None:
         render_webp("obra-card.html", {"theme": theme}, "900,680", OUT / f"card-obra-half-{theme}.webp")
 
 
+def render_stillwater_card() -> None:
+    for theme in THEMES:
+        render_webp("stillwater-card.html", {"theme": theme}, "900,680", OUT / f"card-stillwater-{theme}.webp")
+
+
 def render_thumbs() -> None:
     for name, card, title in THUMBS:
         for theme in THEMES:
@@ -261,8 +267,10 @@ def render_thumbs() -> None:
 def main() -> None:
     if "--obra" in sys.argv:
         render_obra_card()
+    if "--stillwater" in sys.argv:
+        render_stillwater_card()
     if "--thumbs" in sys.argv:
-        render_thumbs()  # after --obra, since the O.B.R.A. thumbnail crops card-obra-half
+        render_thumbs()  # after the cards, since each thumbnail crops one
     for theme in THEMES:
         for name, build in (("carousel", carousel), ("stack", stack)):
             path = OUT / f"{name}-{theme}.svg"

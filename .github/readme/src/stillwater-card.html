@@ -1,0 +1,104 @@
+<!doctype html>
+<!--
+  Renders card-stillwater-{light,dark}.webp in the same 900x680 format as the other half
+  cards. Like obra-card.html it borrows the Moodiary card as a frame and paints over it.
+  The cover is the live site (stillwater.dcism.org) in a browser window, from
+  stillwater-shot-*.webp: a 1280x460 viewport at 2x, in the matching color scheme.
+  Rendered by `python3 build.py --stillwater` with headless Chrome: stillwater-card.html?theme=light|dark
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "JetBrains Mono"; src: url("fonts/jbmono-latin.woff2") format("woff2"); font-weight: 500; }
+  :root {
+    --bg: #ffffff; --title: #1b1d20; --desc: #555b63; --kicker: #1a8a57;
+    --chip-bg: #eef2f5; --chip-border: #d8dee5; --chip-text: #1b1f23; --arrow: #576068;
+    /* Cover: the site's own pond colors, with a soft glow behind the window. */
+    --pond: #dfe8e1; --glow: #f6f8f3; --win: #f3f5f0; --bar: #fbfcfa; --win-border: #d5dcd5;
+    --url-bg: #eceee9; --url-text: #5d6560;
+  }
+  :root[data-theme="dark"] {
+    --bg: #161c23; --title: #f4f9fd; --desc: #989fa5; --kicker: #36d589;
+    --chip-bg: #262c35; --chip-border: #2f3640; --chip-text: #f1f7fc; --arrow: #9399a0;
+    --pond: #0f1513; --glow: #20302a; --win: #141716; --bar: #1b1f1e; --win-border: #2c3330;
+    --url-bg: #252a29; --url-text: #9aa19e;
+  }
+  html, body { margin: 0; background: transparent; }
+  .card { position: relative; width: 900px; height: 680px; background-size: 900px 680px; }
+  /* Cover the borrowed card's screenshot and text, leaving its border and corners. */
+  .shot {
+    position: absolute; left: 33px; top: 13px; width: 834px; height: 338px; border-radius: 25px;
+    overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--glow), var(--pond));
+  }
+  .window {
+    position: absolute; left: 74px; top: 52px; width: 686px; height: 330px; border-radius: 18px;
+    overflow: hidden; background: var(--win); border: 1px solid var(--win-border);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.16);
+  }
+  .bar {
+    height: 52px; display: flex; align-items: center; gap: 9px; padding: 0 20px;
+    background: var(--bar); border-bottom: 1px solid var(--win-border);
+  }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .url {
+    margin-left: 22px; height: 32px; width: 440px; border-radius: 16px; background: var(--url-bg);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font: 500 17px/1 "Inter", sans-serif; color: var(--url-text);
+  }
+  .url svg { width: 13px; height: 13px; }
+  .site { display: block; width: 686px; }
+  .text { position: absolute; left: 30px; top: 356px; width: 840px; height: 312px; background: var(--bg); }
+  .kicker {
+    position: absolute; left: 68px; top: 388px; font: 500 20px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.16em; color: var(--kicker);
+  }
+  .title {
+    position: absolute; left: 68px; top: 424px; font: 700 39px/1.2 "Inter", sans-serif;
+    letter-spacing: -0.02em; color: var(--title); display: flex; align-items: center; gap: 22px;
+  }
+  .title svg { width: 18px; height: 18px; margin-top: 4px; }
+  .desc {
+    position: absolute; left: 69px; top: 489px; width: 770px; font: 400 27px/39px "Inter", sans-serif;
+    color: var(--desc);
+  }
+  .chips { position: absolute; left: 68px; top: 592px; display: flex; gap: 10px; }
+  .chip {
+    height: 36px; padding: 0 19px; border: 2px solid var(--chip-border); border-radius: 20px;
+    background: var(--chip-bg); color: var(--chip-text); font: 600 21px/36px "Inter", sans-serif;
+  }
+</style>
+<script>
+  const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+</script>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="shot">
+      <div class="window">
+        <div class="bar">
+          <span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span>
+          <span class="url">
+            <svg viewBox="0 0 12 14" fill="var(--url-text)"><path d="M3 6V4a3 3 0 0 1 6 0v2h.5A1.5 1.5 0 0 1 11 7.5v5A1.5 1.5 0 0 1 9.5 14h-7A1.5 1.5 0 0 1 1 12.5v-5A1.5 1.5 0 0 1 2.5 6H3Zm1.5 0h3V4a1.5 1.5 0 0 0-3 0v2Z"/></svg>
+            stillwater.dcism.org
+          </span>
+        </div>
+        <img class="site" id="site" alt="" />
+      </div>
+    </div>
+    <div class="text"></div>
+    <div class="kicker">WEB · CPU SCHEDULING</div>
+    <div class="title">Stillwater
+      <svg viewBox="0 0 18 18" fill="none" stroke="var(--arrow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 15 3M6 3h9v9"/></svg>
+    </div>
+    <div class="desc">Eight CPU scheduling algorithms swim as koi in an ASCII pond, with live Gantt charts and a side-by-side compare.</div>
+    <div class="chips"><span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">Tailwind</span><span class="chip">Python</span></div>
+  </div>
+  <script>
+    document.getElementById("card").style.backgroundImage = `url("../card-moodiary-${theme}.webp")`;
+    document.getElementById("site").src = `stillwater-shot-${theme}.webp`;
+  </script>
+</body>
+</html>
