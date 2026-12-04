@@ -3,8 +3,9 @@
   Renders thumb-<name>-{light,dark}.webp for the linked strip under the carousel. The carousel
   is one image, so GitHub cannot link its slides; each thumbnail is its own image and link.
   It crops the cover from the project's 900x680 card and puts the name under it, big enough
-  to read at a fifth of the README width.
-  Rendered by `python3 build.py --thumbs` with headless Chrome: thumb.html?card=<slug>&name=<name>&theme=light|dark
+  to read at a sixth of the README width.
+  Rendered by `python3 build.py --thumbs` with headless Chrome:
+  thumb.html?card=<slug>&name=<name>&theme=light|dark&team=1 (team=1 adds the Team chip)
 -->
 <html>
 <head>
@@ -12,8 +13,14 @@
 <style>
   @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
   /* Same surface and border as the cards, sampled from card-moodiary-*.webp. */
-  :root { --bg: #ffffff; --border: #dce2e9; --title: #1b1d20; --arrow: #576068; }
-  :root[data-theme="dark"] { --bg: #161c23; --border: #2a2f3b; --title: #f4f9fd; --arrow: #9399a0; }
+  :root {
+    --bg: #ffffff; --border: #dce2e9; --title: #1b1d20; --arrow: #576068;
+    --chip-bg: #eef2f5; --chip-border: #d8dee5; --chip-text: #1f2328;
+  }
+  :root[data-theme="dark"] {
+    --bg: #161c23; --border: #2a2f3b; --title: #f4f9fd; --arrow: #9399a0;
+    --chip-bg: #262c35; --chip-border: #2f3640; --chip-text: #f1f7fc;
+  }
   html, body { margin: 0; background: transparent; }
   /* 12px of transparent margin, so thumbnails placed edge to edge get a 24px gap. */
   .frame {
@@ -31,6 +38,15 @@
     white-space: nowrap;
   }
   .title svg { width: 20px; height: 20px; margin-top: 4px; }
+  /* Team chip on the cover's top-right corner, as on the carousel cards, sized up to read at 1/6 width. */
+  .team {
+    position: absolute; right: 32px; top: 32px; height: 48px; padding: 0 18px 0 14px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 8px; border-radius: 24px;
+    background: color-mix(in srgb, var(--chip-bg) 94%, transparent); border: 2px solid var(--chip-border);
+    font: 600 28px/1 "Inter", sans-serif; color: var(--chip-text);
+  }
+  .team[hidden] { display: none; }
+  .team svg { width: 28px; height: 28px; }
 </style>
 <script>
   const params = new URLSearchParams(location.search);
@@ -41,11 +57,16 @@
 <body>
   <div class="frame"></div>
   <div class="shot" id="shot"></div>
+  <div class="team" id="team" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3.5"/><path d="M1.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20"/><path d="M15 3.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6a5 5 0 0 1 3.5 4.9V20"/></svg>
+    Team
+  </div>
   <div class="title"><span id="name"></span>
     <svg viewBox="0 0 18 18" fill="none" stroke="var(--arrow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 15 3M6 3h9v9"/></svg>
   </div>
   <script>
     document.getElementById("name").textContent = params.get("name");
+    document.getElementById("team").hidden = params.get("team") !== "1";
     document.getElementById("shot").style.backgroundImage = `url("../card-${params.get("card")}-${theme}.webp")`;
   </script>
 </body>

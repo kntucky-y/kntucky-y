@@ -48,6 +48,10 @@ THUMBS = [
     ("picklewhere", "picklewhere", "PickleWhere"), ("cr8", "cr8", "CR8"), ("minima", "minima", "Minima Timer"),
 ]
 
+# Card slugs of projects built with a team (more than one contributor on GitHub). Their carousel
+# cards and thumbnails get a "Team" chip on the cover.
+TEAM = {"obra-half", "stillwater"}
+
 # Marquee top row: (skillicons id, label).
 ICONS = [
     ("ts", "TypeScript"), ("js", "JavaScript"), ("py", "Python"), ("dart", "Dart"), ("java", "Java"),
@@ -140,6 +144,22 @@ def carousel(theme: str) -> str:
         f"@keyframes fill{{0%{{transform:scaleX(0)}}{pct(fill_end)}{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}"
         "@media (prefers-reduced-motion:reduce){.c,.pill,.fill{animation:none}}"
     )
+    if TEAM & set(PROJECTS):  # the Team chip is the carousel's only text
+        inter = data_uri(SRC / "fonts/inter-latin.woff2", "font/woff2")
+        css += f'@font-face{{font-family:"Inter";src:url({inter}) format("woff2");font-weight:100 900}}'
+    # Team chip in card-art pixels (900x680), on the cover's top-right corner, styled like the
+    # cards' own tech chips. Drawn here rather than baked into the art, so any card can have one.
+    team_chip = (
+        f'<g transform="translate({-cw / 2} {-ch / 2}) scale({cw / 900}) translate(727 31)">'
+        f'<rect width="122" height="44" rx="22" fill="{c["chip_bg"]}" fill-opacity="0.94" '
+        f'stroke="{c["chip_border"]}" stroke-width="2"/>'
+        f'<g transform="translate(16 11)" fill="none" stroke="{c["chip_text"]}" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3.5"/>'
+        '<path d="M1.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20"/>'
+        '<path d="M15 3.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6a5 5 0 0 1 3.5 4.9V20"/></g>'
+        f'<text x="48" y="30" font-family="Inter" font-weight="600" font-size="22" '
+        f'fill="{c["chip_text"]}">Team</text></g>'
+    )
     cards = []
     for i, slug in enumerate(PROJECTS):
         href = data_uri(OUT / f"card-{slug}-{theme}.webp", "image/webp")
@@ -147,7 +167,8 @@ def carousel(theme: str) -> str:
         cards.append(
             f'<g transform="translate({w / 2} {cy})">'
             f'<g class="c" style="animation-delay:{delay:g}s;{pose(slot((n - i) % n))}">'
-            f'<image href="{href}" x="{-cw / 2}" y="{-ch / 2}" width="{cw}" height="{ch}"/></g></g>'
+            f'<image href="{href}" x="{-cw / 2}" y="{-ch / 2}" width="{cw}" height="{ch}"/>'
+            f'{team_chip if slug in TEAM else ""}</g></g>'
         )
     dots = "".join(f'<circle cx="{x}" cy="{dot_y}" r="4.5" fill="{c["dot"]}"/>' for x in dot_x)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
@@ -267,7 +288,7 @@ def render_stillwater_card() -> None:
 def render_thumbs() -> None:
     for name, card, title in THUMBS:
         for theme in THEMES:
-            query = {"card": card, "name": title, "theme": theme}
+            query = {"card": card, "name": title, "theme": theme, "team": "1" if card in TEAM else ""}
             render_webp("thumb.html", query, "480,300", OUT / f"thumb-{name}-{theme}.webp")
 
 
