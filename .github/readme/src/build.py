@@ -7,6 +7,7 @@ embedded as a data URI (an SVG loaded as an image cannot fetch anything).
 
     python3 .github/readme/src/build.py           # rebuild the four SVGs
     python3 .github/readme/src/build.py --obra    # also re-render card-obra-half-*.webp (needs Chrome + cwebp)
+    python3 .github/readme/src/build.py --thumbs  # also re-render thumb-*.webp (needs Chrome + cwebp)
 
 Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter and JetBrains Mono (OFL).
 """
@@ -18,6 +19,7 @@ import subprocess
 import sys
 from html import escape
 from pathlib import Path
+from urllib.parse import urlencode
 
 SRC = Path(__file__).resolve().parent
 OUT = SRC.parent
@@ -37,6 +39,13 @@ THEMES = {
 
 # Order is the carousel order. Card art lives next to the README as card-<slug>-<theme>.webp.
 PROJECTS = ["obra-half", "moodiary", "picklewhere", "cr8", "minima"]
+
+# The linked strip under the carousel: (file name, card slug, title). GitHub shows the carousel
+# as one <img>, so it cannot link a slide; each project needs its own image to click.
+THUMBS = [
+    ("obra", "obra-half", "O.B.R.A."), ("moodiary", "moodiary", "Moodiary"),
+    ("picklewhere", "picklewhere", "PickleWhere"), ("cr8", "cr8", "CR8"), ("minima", "minima", "Minima Timer"),
+]
 
 # Marquee top row: (skillicons id, label).
 ICONS = [
@@ -235,9 +244,28 @@ def render_obra_card() -> None:
         png.unlink()
 
 
+def render_thumbs() -> None:
+    chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    for name, card, title in THUMBS:
+        for theme in THEMES:
+            png = SRC / f"thumb-{name}-{theme}.png"
+            query = urlencode({"card": card, "name": title, "theme": theme})
+            subprocess.run([
+                chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+                "--default-background-color=00000000", "--force-device-scale-factor=1", "--window-size=480,300",
+                "--virtual-time-budget=3000", f"--screenshot={png}", f"{(SRC / 'thumb.html').as_uri()}?{query}",
+            ], check=True, capture_output=True)
+            out = OUT / f"thumb-{name}-{theme}.webp"
+            subprocess.run(["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", str(png), "-o", str(out)], check=True)
+            png.unlink()
+            print(f"{out.relative_to(OUT.parent.parent)}  {out.stat().st_size / 1024:.0f} KB")
+
+
 def main() -> None:
     if "--obra" in sys.argv:
         render_obra_card()
+    if "--thumbs" in sys.argv:
+        render_thumbs()  # after --obra, since the O.B.R.A. thumbnail crops card-obra-half
     for theme in THEMES:
         for name, build in (("carousel", carousel), ("stack", stack)):
             path = OUT / f"{name}-{theme}.svg"

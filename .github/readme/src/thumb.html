@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  Renders thumb-<name>-{light,dark}.webp for the linked strip under the carousel. The carousel
+  is one image, so GitHub cannot link its slides; each thumbnail is its own image and link.
+  It crops the cover from the project's 900x680 card and puts the name under it, big enough
+  to read at a fifth of the README width.
+  Rendered by `python3 build.py --thumbs` with headless Chrome: thumb.html?card=<slug>&name=<name>&theme=light|dark
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin.woff2") format("woff2"); font-weight: 100 900; }
+  /* Same surface and border as the cards, sampled from card-moodiary-*.webp. */
+  :root { --bg: #ffffff; --border: #dce2e9; --title: #1b1d20; --arrow: #576068; }
+  :root[data-theme="dark"] { --bg: #161c23; --border: #2a2f3b; --title: #f4f9fd; --arrow: #9399a0; }
+  html, body { margin: 0; background: transparent; }
+  /* 12px of transparent margin, so thumbnails placed edge to edge get a 24px gap. */
+  .frame {
+    position: absolute; left: 12px; top: 12px; width: 452px; height: 272px;
+    border: 2px solid var(--border); border-radius: 24px; background: var(--bg);
+  }
+  /* The card's cover sits at x 33, y 13, 834x338. Scaled by 436/834 to fill a 436x177 box. */
+  .shot {
+    position: absolute; left: 22px; top: 22px; width: 436px; height: 177px; border-radius: 14px;
+    background-size: 470.5px 355.5px; background-position: -17.25px -6.8px;
+  }
+  .title {
+    position: absolute; left: 36px; top: 220px; font: 700 44px/1 "Inter", sans-serif;
+    letter-spacing: -0.02em; color: var(--title); display: flex; align-items: center; gap: 18px;
+    white-space: nowrap;
+  }
+  .title svg { width: 20px; height: 20px; margin-top: 4px; }
+</style>
+<script>
+  const params = new URLSearchParams(location.search);
+  const theme = params.get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+</script>
+</head>
+<body>
+  <div class="frame"></div>
+  <div class="shot" id="shot"></div>
+  <div class="title"><span id="name"></span>
+    <svg viewBox="0 0 18 18" fill="none" stroke="var(--arrow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 15 3M6 3h9v9"/></svg>
+  </div>
+  <script>
+    document.getElementById("name").textContent = params.get("name");
+    document.getElementById("shot").style.backgroundImage = `url("../card-${params.get("card")}-${theme}.webp")`;
+  </script>
+</body>
+</html>
