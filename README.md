@@ -13,11 +13,11 @@
 </a>
 
 <p align="center">
-  <a href="https://github.com/hyuuuan/OBRA"><b>O.B.R.A.</b></a>&nbsp;&nbsp;·&nbsp;
-  <a href="https://github.com/kntucky-y/Moodiary"><b>Moodiary</b></a>&nbsp;&nbsp;·&nbsp;
-  <a href="https://picklewhere.vercel.app"><b>PickleWhere</b></a>&nbsp;&nbsp;·&nbsp;
-  <a href="https://github.com/kntucky-y/CR8"><b>CR8</b></a>&nbsp;&nbsp;·&nbsp;
-  <a href="https://github.com/kntucky-y/Minima-Timer"><b>Minima Timer</b></a>
+  <a href="https://github.com/hyuuuan/OBRA"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-obra-dark.webp" /><img src=".github/readme/thumb-obra-light.webp" width="20%" alt="O.B.R.A." /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/Moodiary"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-moodiary-dark.webp" /><img src=".github/readme/thumb-moodiary-light.webp" width="20%" alt="Moodiary" /></picture></a><!--
+  --><a href="https://picklewhere.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-picklewhere-dark.webp" /><img src=".github/readme/thumb-picklewhere-light.webp" width="20%" alt="PickleWhere" /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/CR8"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-cr8-dark.webp" /><img src=".github/readme/thumb-cr8-light.webp" width="20%" alt="CR8" /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/Minima-Timer"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-minima-dark.webp" /><img src=".github/readme/thumb-minima-light.webp" width="20%" alt="Minima Timer" /></picture></a>
 </p>
 
 ### Toolbox
