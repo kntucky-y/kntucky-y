@@ -103,12 +103,20 @@ def carousel(theme: str) -> str:
         o = {0: 1, 1: side_opacity, -1: side_opacity}.get(pos, 0)
         return f"transform:translate({dx}px,0px) scale({s});opacity:{o}"
 
-    # Card path through one cycle, starting in the middle: 0 -> -1 -> -2 -> (jump off-screen) +2 -> +1 -> 0.
+    # Card path through one cycle, one slot per step, starting in the middle: 0 -> -1 -> -2 ->
+    # (jump off-screen) +2 -> +1 -> 0. With more than five cards, the extra steps wait at +2,
+    # which is off-screen and invisible. Needs at least five cards.
+    def slot(k: int) -> int:
+        return {0: 0, 1: -1, 2: -2, n - 1: 1}.get(k, 2)
+
     hold_end = hold / cycle * 100
     seg = step / cycle * 100
-    frames = [(0, 0), (hold_end, 0), (seg, -1), (seg + hold_end, -1), (2 * seg, -2),
-              (2 * seg + hold_end, -2), (2 * seg + hold_end + 0.01, 2), (3 * seg + hold_end, 2),
-              (4 * seg, 1), (4 * seg + hold_end, 1), (100, 0)]
+    frames = []
+    for k in range(n):
+        frames += [(k * seg, slot(k)), (k * seg + hold_end, slot(k))]
+        if slot(k) == -2:  # invisible at both -2 and +2, so cross the stage in one frame
+            frames.append((k * seg + hold_end + 0.01, 2))
+    frames.append((100, 0))
     card_kf = "".join(f"{pct(p)}{{{pose(pos)}}}" for p, pos in frames)
 
     dot_gap = 28
@@ -132,14 +140,13 @@ def carousel(theme: str) -> str:
         f"@keyframes fill{{0%{{transform:scaleX(0)}}{pct(fill_end)}{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}"
         "@media (prefers-reduced-motion:reduce){.c,.pill,.fill{animation:none}}"
     )
-    start_pos = {0: 0, 1: 1, 2: 2, 3: -2, 4: -1}
     cards = []
     for i, slug in enumerate(PROJECTS):
         href = data_uri(OUT / f"card-{slug}-{theme}.webp", "image/webp")
         delay = -((n - i) % n) * step
         cards.append(
             f'<g transform="translate({w / 2} {cy})">'
-            f'<g class="c" style="animation-delay:{delay:g}s;{pose(start_pos[i])}">'
+            f'<g class="c" style="animation-delay:{delay:g}s;{pose(slot((n - i) % n))}">'
             f'<image href="{href}" x="{-cw / 2}" y="{-ch / 2}" width="{cw}" height="{ch}"/></g></g>'
         )
     dots = "".join(f'<circle cx="{x}" cy="{dot_y}" r="4.5" fill="{c["dot"]}"/>' for x in dot_x)
