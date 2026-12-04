@@ -5,7 +5,7 @@
 
 ### Featured work
 
-<a href="https://github.com/kntucky-y?tab=repositories">
+<a href="#featured-work">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/carousel-dark.svg" />
     <img src=".github/readme/carousel-light.svg" width="100%" alt="Project carousel. O.B.R.A.: a thesis game in Godot where you draw a creature to become it or an object to use it. Moodiary: mood tracking and journaling in Flutter with AI insights. PickleWhere: find and book pickleball courts across Metro Cebu, built with Next.js. CR8: a Cebu artist marketplace in React and PHP. Minima Timer: a minimal React countdown timer." />
