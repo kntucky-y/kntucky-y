@@ -376,31 +376,45 @@ def hero(theme: str, gatchalian_w: float, lead_w: float) -> str:
 
 
 # --- Stack ticker -------------------------------------------------------------------------------
-# One quiet row of names in the display face, muted, with mint dots between them. Drawn once in
-# <defs> and placed twice end to end, so sliding it by one copy's width loops without a seam.
+# One slow row of logos with their names beside them, in the display face. Tools with no logo get
+# a mint dot in its place. Drawn once in <defs> and placed twice end to end, so sliding it by one
+# copy's width loops without a seam.
 
+# (label, skillicons id or None)
 TICKER = [
-    "TypeScript", "JavaScript", "Python", "Dart", "Java", "C#", "PHP", "C", "React", "Next.js", "Tailwind",
-    "Vite", "HTML", "CSS", "Flutter", ".NET MAUI", "Godot", "Node.js", "Express", "FastAPI", "MongoDB",
-    "Firebase", "PyTorch", "Vercel", "Git", "GitHub", "VS Code", "Postman", "Socket.io", "Mongoose", "ONNX",
-    "ConceptNet", "Groq", "Llama", "Gemini", "GPT", "Claude", "DigitalOcean", "Render", "Railway",
-    "Google Places", "OpenStreetMap", "Firebase Cloud Messaging", "Resend",
+    ("TypeScript", "ts"), ("JavaScript", "js"), ("Python", "py"), ("Dart", "dart"), ("Java", "java"),
+    ("C#", "cs"), ("PHP", "php"), ("C", "c"), ("React", "react"), ("Next.js", "nextjs"),
+    ("Tailwind", "tailwind"), ("Vite", "vite"), ("HTML", "html"), ("CSS", "css"), ("Flutter", "flutter"),
+    (".NET MAUI", "dotnet"), ("Godot", "godot"), ("Node.js", "nodejs"), ("Express", "express"),
+    ("FastAPI", "fastapi"), ("MongoDB", "mongodb"), ("Firebase", "firebase"), ("PyTorch", "pytorch"),
+    ("Vercel", "vercel"), ("Git", "git"), ("GitHub", "github"), ("VS Code", "vscode"), ("Postman", "postman"),
+    ("Socket.io", None), ("Mongoose", None), ("ONNX", None), ("ConceptNet", None), ("Groq", None),
+    ("Llama", None), ("Gemini", None), ("GPT", None), ("Claude", None), ("DigitalOcean", None),
+    ("Render", None), ("Railway", None), ("Google Places", None), ("OpenStreetMap", None),
+    ("Firebase Cloud Messaging", None), ("Resend", None),
 ]
-TICKER_SIZE, TICKER_WEIGHT = 36, 500
+TICKER_SIZE, TICKER_WEIGHT = 34, 500
 
 
 def ticker(theme: str, widths: list[float]) -> str:
     c = INK[theme]
-    w, h = 1000, 60
-    base, sep, r = 43, 56, 4.5
-    speed = 26  # user units per second: slow enough to read, quick enough to look alive
+    w, h = 1000, 84
+    icon, icon_gap, gap, r = 56, 14, 56, 6
+    mid = h / 2
+    base = mid + 12  # optical middle of the label against the logo
+    speed = 30  # user units per second: slow enough to read, quick enough to look alive
 
     parts, x = [], 0.0
-    for label, lw in zip(TICKER, widths):
+    for (label, icon_id), lw in zip(TICKER, widths):
+        if icon_id:
+            href = data_uri(SRC / f"icons/{icon_id}-{theme}.svg", "image/svg+xml")
+            parts.append(f'<image href="{href}" x="{x:.1f}" y="{mid - icon / 2}" width="{icon}" height="{icon}"/>')
+            x += icon + icon_gap
+        else:
+            parts.append(f'<circle cx="{x + r:.1f}" cy="{mid}" r="{r}"/>')
+            x += 2 * r + icon_gap
         parts.append(f'<text x="{x:.1f}" y="{base}">{escape(label)}</text>')
-        x += lw
-        parts.append(f'<circle cx="{x + sep / 2:.1f}" cy="{base - 12}" r="{r}"/>')
-        x += sep
+        x += lw + gap
     total = round(x, 1)
 
     css = (
@@ -412,13 +426,13 @@ def ticker(theme: str, widths: list[float]) -> str:
         + "@media (prefers-reduced-motion:reduce){.belt{animation:none}}"
     )
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
-<title>Stack: {escape(", ".join(TICKER))}</title>
+<title>Stack: {escape(", ".join(label for label, _ in TICKER))}</title>
 <defs>
 <style>{css}</style>
 <g id="row">{''.join(parts)}</g>
 <linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.1" stop-color="#fff"/>
-<stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.08" stop-color="#fff"/>
+<stop offset="0.92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
 </linearGradient>
 <mask id="fade"><rect width="{w}" height="{h}" fill="url(#edge)"/></mask>
 </defs>
@@ -539,7 +553,7 @@ def main() -> None:
         render_thumbs()  # after the cards, since each thumbnail crops one
     gatchalian_w, lead_w, *ticker_w = measure([
         (NAME[-1][-1], NAME_SIZE, NAME_WEIGHT, NAME_TRACK), (LEAD, LEAD_SIZE, 400, 0),
-        *((label, TICKER_SIZE, TICKER_WEIGHT, 0) for label in TICKER),
+        *((label, TICKER_SIZE, TICKER_WEIGHT, 0) for label, _ in TICKER),
     ])
     for theme in THEMES:
         builds = (
