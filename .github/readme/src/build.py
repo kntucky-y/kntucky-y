@@ -375,6 +375,58 @@ def hero(theme: str, gatchalian_w: float, lead_w: float) -> str:
 """
 
 
+# --- Stack ticker -------------------------------------------------------------------------------
+# One quiet row of names in the display face, muted, with mint dots between them. Drawn once in
+# <defs> and placed twice end to end, so sliding it by one copy's width loops without a seam.
+
+TICKER = [
+    "TypeScript", "JavaScript", "Python", "Dart", "Java", "C#", "PHP", "C", "React", "Next.js", "Tailwind",
+    "Vite", "HTML", "CSS", "Flutter", ".NET MAUI", "Godot", "Node.js", "Express", "FastAPI", "MongoDB",
+    "Firebase", "PyTorch", "Vercel", "Git", "GitHub", "VS Code", "Postman", "Socket.io", "Mongoose", "ONNX",
+    "ConceptNet", "Groq", "Llama", "Gemini", "GPT", "Claude", "DigitalOcean", "Render", "Railway",
+    "Google Places", "OpenStreetMap", "Firebase Cloud Messaging", "Resend",
+]
+TICKER_SIZE, TICKER_WEIGHT = 36, 500
+
+
+def ticker(theme: str, widths: list[float]) -> str:
+    c = INK[theme]
+    w, h = 1000, 60
+    base, sep, r = 43, 56, 4.5
+    speed = 26  # user units per second: slow enough to read, quick enough to look alive
+
+    parts, x = [], 0.0
+    for label, lw in zip(TICKER, widths):
+        parts.append(f'<text x="{x:.1f}" y="{base}">{escape(label)}</text>')
+        x += lw
+        parts.append(f'<circle cx="{x + sep / 2:.1f}" cy="{base - 12}" r="{r}"/>')
+        x += sep
+    total = round(x, 1)
+
+    css = (
+        bricolage_face()
+        + f"text{{font-family:{DISPLAY};font-size:{TICKER_SIZE}px;font-weight:{TICKER_WEIGHT};fill:{c['muted']}}}"
+        + f"circle{{fill:{c['mint']}}}"
+        + f".belt{{animation:slide {total / speed:.1f}s linear infinite}}"
+        + f"@keyframes slide{{from{{transform:translate(0px,0px)}}to{{transform:translate(-{total}px,0px)}}}}"
+        + "@media (prefers-reduced-motion:reduce){.belt{animation:none}}"
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
+<title>Stack: {escape(", ".join(TICKER))}</title>
+<defs>
+<style>{css}</style>
+<g id="row">{''.join(parts)}</g>
+<linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.1" stop-color="#fff"/>
+<stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<mask id="fade"><rect width="{w}" height="{h}" fill="url(#edge)"/></mask>
+</defs>
+<g mask="url(#fade)"><g class="belt"><use href="#row"/><use href="#row" x="{total}"/></g></g>
+</svg>
+"""
+
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -415,13 +467,15 @@ def main() -> None:
         render_stillwater_card()
     if "--thumbs" in sys.argv:
         render_thumbs()  # after the cards, since each thumbnail crops one
-    gatchalian_w, lead_w = measure([
+    gatchalian_w, lead_w, *ticker_w = measure([
         (NAME[-1][-1], NAME_SIZE, NAME_WEIGHT, NAME_TRACK), (LEAD, LEAD_SIZE, 400, 0),
+        *((label, TICKER_SIZE, TICKER_WEIGHT, 0) for label in TICKER),
     ])
     for theme in THEMES:
         builds = (
             ("carousel", carousel), ("stack", stack),
             ("hero", lambda t: hero(t, gatchalian_w, lead_w)),
+            ("ticker", lambda t: ticker(t, ticker_w)),
         )
         for name, build in builds:
             path = OUT / f"{name}-{theme}.svg"
