@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-<br />
-
 ### Featured work
 
 <a href="#featured-work">
@@ -20,8 +18,6 @@
   <a href="https://github.com/hyuuuan/OBRA">O.B.R.A.</a>&ensp;·&ensp;<a href="https://stillwater.dcism.org">Stillwater</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/Moodiary">Moodiary</a>&ensp;·&ensp;<a href="https://picklewhere.vercel.app">PickleWhere</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/CR8">CR8</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/Minima-Timer">Minima Timer</a>
 </p>
 
-<br />
-
 ### Toolbox
 
 <p>
@@ -30,8 +26,6 @@
     <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack, scrolling: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
   </picture>
 </p>
-
-<br />
 
 ### Right now
 
