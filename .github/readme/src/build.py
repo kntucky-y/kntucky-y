@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Build the animated README images: the project carousel and the tech stack marquee.
+"""Build the animated README images: the hero, the Work tiles, the stack ticker and the status dot.
 
 GitHub strips JavaScript and CSS from READMEs, but an SVG shown through <img> keeps its own
-CSS animations. So both "interactive" pieces are self-contained SVGs with every image and font
-embedded as a data URI (an SVG loaded as an image cannot fetch anything).
+CSS animations. So each piece is a self-contained SVG with every image and font embedded as a
+data URI (an SVG loaded as an image cannot fetch anything), in a light and a dark version.
 
-    python3 .github/readme/src/build.py           # rebuild the four SVGs
-    python3 .github/readme/src/build.py --obra    # also re-render card-obra-half-*.webp (needs Chrome + cwebp)
-    python3 .github/readme/src/build.py --stillwater  # also re-render card-stillwater-*.webp (needs Chrome + cwebp)
-    python3 .github/readme/src/build.py --thumbs  # also re-render thumb-*.webp (needs Chrome + cwebp)
+    python3 .github/readme/src/build.py               # rebuild every SVG (needs Chrome + cwebp)
+    python3 .github/readme/src/build.py --obra        # also re-render card-obra-half-*.webp
+    python3 .github/readme/src/build.py --stillwater  # also re-render card-stillwater-*.webp
 
-Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter, JetBrains Mono and Bricolage Grotesque (OFL).
+Standard library only. Icons are from skillicons.dev (MIT); fonts are Bricolage Grotesque, plus
+Inter and JetBrains Mono in the two card templates (all OFL).
 """
 
 from __future__ import annotations
@@ -28,238 +28,12 @@ OUT = SRC.parent
 
 EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
 
-THEMES = {
-    "light": {
-        "muted": "#59636e", "accent": "#1a8a57", "dot": "#d0d7de",
-        "chip_bg": "#eef2f5", "chip_border": "#d8dee5", "chip_text": "#1f2328",
-    },
-    "dark": {
-        "muted": "#9198a1", "accent": "#36d589", "dot": "#30363d",
-        "chip_bg": "#262c35", "chip_border": "#2f3640", "chip_text": "#f1f7fc",
-    },
-}
-
-# Order is the carousel order. Card art lives next to the README as card-<slug>-<theme>.webp.
-PROJECTS = ["obra-half", "stillwater", "moodiary", "picklewhere", "cr8", "minima"]
-
-# The linked strip under the carousel: (file name, card slug, title). GitHub shows the carousel
-# as one <img>, so it cannot link a slide; each project needs its own image to click.
-THUMBS = [
-    ("obra", "obra-half", "O.B.R.A."), ("stillwater", "stillwater", "Stillwater"), ("moodiary", "moodiary", "Moodiary"),
-    ("picklewhere", "picklewhere", "PickleWhere"), ("cr8", "cr8", "CR8"), ("minima", "minima", "Minima Timer"),
-]
-
-# Card slugs of projects built with a team (more than one contributor on GitHub). Their carousel
-# cards and thumbnails get a "Team" chip on the cover.
-TEAM = {"obra-half", "stillwater"}
-
-# Marquee top row: (skillicons id, label).
-ICONS = [
-    ("ts", "TypeScript"), ("js", "JavaScript"), ("py", "Python"), ("dart", "Dart"), ("java", "Java"),
-    ("cs", "C#"), ("php", "PHP"), ("c", "C"), ("react", "React"), ("nextjs", "Next.js"),
-    ("tailwind", "Tailwind"), ("vite", "Vite"), ("html", "HTML"), ("css", "CSS"), ("flutter", "Flutter"),
-    ("dotnet", ".NET MAUI"), ("godot", "Godot"), ("nodejs", "Node.js"), ("express", "Express"),
-    ("fastapi", "FastAPI"), ("mongodb", "MongoDB"), ("firebase", "Firebase"), ("pytorch", "PyTorch"),
-    ("vercel", "Vercel"), ("git", "Git"), ("github", "GitHub"), ("vscode", "VS Code"), ("postman", "Postman"),
-]
-
-# Marquee bottom row: tools skillicons has no icon for, shown as text chips.
-CHIPS = [
-    "Socket.io", "Mongoose", "ONNX", "ConceptNet", "Groq", "Llama", "Gemini", "GPT", "Claude",
-    "DigitalOcean", "Render", "Railway", "Google Places", "OpenStreetMap", "Firebase Cloud Messaging", "Resend",
-]
-
-
 def data_uri(path: Path, mime: str) -> str:
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
 
 
 def pct(x: float) -> str:
     return f"{x:.3f}".rstrip("0").rstrip(".") + "%"
-
-
-def font_faces() -> str:
-    inter = data_uri(SRC / "fonts/inter-latin.woff2", "font/woff2")
-    mono = data_uri(SRC / "fonts/jbmono-latin.woff2", "font/woff2")
-    return (
-        f'@font-face{{font-family:"Inter";src:url({inter}) format("woff2");font-weight:100 900}}'
-        f'@font-face{{font-family:"JetBrains Mono";src:url({mono}) format("woff2");font-weight:500}}'
-    )
-
-
-# --- Project carousel -------------------------------------------------------------------------
-# A coverflow: the active card sits in the middle at full size, its neighbours peek in from the
-# edges, smaller and faded. Every card runs the same keyframes, offset by its index.
-
-def carousel(theme: str) -> str:
-    c = THEMES[theme]
-    n = len(PROJECTS)
-    hold, move = 3.4, 0.8
-    step = hold + move
-    cycle = step * n
-    w, h = 1000, 470
-    cw, ch = 540, 408  # card art is 900x680
-    cy = 4 + ch / 2
-    # side_dx leaves about 50 units of air between the active card and its neighbours.
-    side_scale, side_dx, far_dx, side_opacity = 0.86, 552, 1104, 0.62
-
-    def pose(pos: int) -> str:
-        dx = {0: 0, 1: side_dx, -1: -side_dx, 2: far_dx, -2: -far_dx}[pos]
-        s = 1 if pos == 0 else side_scale
-        o = {0: 1, 1: side_opacity, -1: side_opacity}.get(pos, 0)
-        return f"transform:translate({dx}px,0px) scale({s});opacity:{o}"
-
-    # Card path through one cycle, one slot per step, starting in the middle: 0 -> -1 -> -2 ->
-    # (jump off-screen) +2 -> +1 -> 0. With more than five cards, the extra steps wait at +2,
-    # which is off-screen and invisible. Needs at least five cards.
-    def slot(k: int) -> int:
-        return {0: 0, 1: -1, 2: -2, n - 1: 1}.get(k, 2)
-
-    hold_end = hold / cycle * 100
-    seg = step / cycle * 100
-    frames = []
-    for k in range(n):
-        frames += [(k * seg, slot(k)), (k * seg + hold_end, slot(k))]
-        if slot(k) == -2:  # invisible at both -2 and +2, so cross the stage in one frame
-            frames.append((k * seg + hold_end + 0.01, 2))
-    frames.append((100, 0))
-    card_kf = "".join(f"{pct(p)}{{{pose(pos)}}}" for p, pos in frames)
-
-    dot_gap = 28
-    dot_x = [w / 2 + (i - (n - 1) / 2) * dot_gap for i in range(n)]
-    dot_y = ch + 34
-    pill_w = 26
-    pill_frames = []
-    for i in range(n):
-        x = dot_x[i] - dot_x[0]
-        pill_frames += [(i * seg, x), (i * seg + hold_end, x)]
-    pill_frames.append((100, 0))
-    pill_kf = "".join(f"{pct(p)}{{transform:translate({x}px,0px)}}" for p, x in pill_frames)
-    fill_end = hold / step * 100
-
-    css = (
-        f".c{{animation:card {cycle}s {EASE} infinite}}"
-        f"@keyframes card{{{card_kf}}}"
-        f".pill{{animation:pill {cycle}s {EASE} infinite}}"
-        f"@keyframes pill{{{pill_kf}}}"
-        f".fill{{transform:scaleX(1);animation:fill {step}s linear infinite}}"
-        f"@keyframes fill{{0%{{transform:scaleX(0)}}{pct(fill_end)}{{transform:scaleX(1)}}100%{{transform:scaleX(1)}}}}"
-        "@media (prefers-reduced-motion:reduce){.c,.pill,.fill{animation:none}}"
-    )
-    if TEAM & set(PROJECTS):  # the Team chip is the carousel's only text
-        inter = data_uri(SRC / "fonts/inter-latin.woff2", "font/woff2")
-        css += f'@font-face{{font-family:"Inter";src:url({inter}) format("woff2");font-weight:100 900}}'
-    # Team chip in card-art pixels (900x680), on the cover's top-right corner, styled like the
-    # cards' own tech chips. Drawn here rather than baked into the art, so any card can have one.
-    team_chip = (
-        f'<g transform="translate({-cw / 2} {-ch / 2}) scale({cw / 900}) translate(727 31)">'
-        f'<rect width="122" height="44" rx="22" fill="{c["chip_bg"]}" fill-opacity="0.94" '
-        f'stroke="{c["chip_border"]}" stroke-width="2"/>'
-        f'<g transform="translate(16 11)" fill="none" stroke="{c["chip_text"]}" stroke-width="2" '
-        'stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3.5"/>'
-        '<path d="M1.5 20v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V20"/>'
-        '<path d="M15 3.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6a5 5 0 0 1 3.5 4.9V20"/></g>'
-        f'<text x="48" y="30" font-family="Inter" font-weight="600" font-size="22" '
-        f'fill="{c["chip_text"]}">Team</text></g>'
-    )
-    cards = []
-    for i, slug in enumerate(PROJECTS):
-        href = data_uri(OUT / f"card-{slug}-{theme}.webp", "image/webp")
-        delay = -((n - i) % n) * step
-        cards.append(
-            f'<g transform="translate({w / 2} {cy})">'
-            f'<g class="c" style="animation-delay:{delay:g}s;{pose(slot((n - i) % n))}">'
-            f'<image href="{href}" x="{-cw / 2}" y="{-ch / 2}" width="{cw}" height="{ch}"/>'
-            f'{team_chip if slug in TEAM else ""}</g></g>'
-        )
-    dots = "".join(f'<circle cx="{x}" cy="{dot_y}" r="4.5" fill="{c["dot"]}"/>' for x in dot_x)
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
-<title>Featured projects</title>
-<defs>
-<style>{css}</style>
-<linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.17" stop-color="#fff"/>
-<stop offset="0.83" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-</linearGradient>
-<mask id="fade"><rect width="{w}" height="{h}" fill="url(#edge)"/></mask>
-<clipPath id="pillclip"><rect x="{-pill_w / 2}" y="-4.5" width="{pill_w}" height="9" rx="4.5"/></clipPath>
-</defs>
-<g mask="url(#fade)">{''.join(reversed(cards))}</g>
-{dots}
-<g transform="translate({dot_x[0]} {dot_y})"><g class="pill"><g clip-path="url(#pillclip)">
-<rect x="{-pill_w / 2}" y="-4.5" width="{pill_w}" height="9" fill="{c["dot"]}"/>
-<g transform="translate({-pill_w / 2} 0)"><rect class="fill" y="-4.5" width="{pill_w}" height="9" fill="{c["accent"]}"/></g>
-</g></g></g>
-</svg>
-"""
-
-
-# --- Tech stack marquee -----------------------------------------------------------------------
-# Two rows that scroll forever in opposite directions. Each row is drawn once in <defs> and
-# placed twice end to end, so sliding it by exactly one copy's width loops without a seam.
-
-def stack(theme: str) -> str:
-    c = THEMES[theme]
-    w, h = 1000, 216
-    speed = 48  # user units per second, the same for both rows so they feel like one belt
-    # Gaps are kept wide on purpose so the belt reads as a calm row, not a packed strip.
-    tile, tile_gap = 80, 56
-    mono_size = 17
-    mono_adv = 0.6 * mono_size  # JetBrains Mono advance is 600/1000 em
-    chip_h, chip_pad, chip_gap = 40, 18, 24
-    chips_y = 168
-    sans = "Inter,-apple-system,'Segoe UI',sans-serif"
-    mono = "'JetBrains Mono',ui-monospace,Menlo,monospace"
-
-    icons = []
-    for i, (icon, label) in enumerate(ICONS):
-        href = data_uri(SRC / f"icons/{icon}-{theme}.svg", "image/svg+xml")
-        icons.append(
-            f'<g transform="translate({i * (tile + tile_gap)} 8)"><image href="{href}" width="{tile}" height="{tile}"/>'
-            f'<text x="{tile / 2}" y="{tile + 28}" text-anchor="middle" font-family="{sans}" font-size="16" '
-            f'font-weight="500" fill="{c["muted"]}">{escape(label)}</text></g>'
-        )
-    icons_w = len(ICONS) * (tile + tile_gap)
-
-    chips, x = [], 0.0
-    for chip in CHIPS:
-        cw = len(chip) * mono_adv + 2 * chip_pad
-        chips.append(
-            f'<g transform="translate({x:.1f} 0)">'
-            f'<rect x="0.75" y="0.75" width="{cw - 1.5:.1f}" height="{chip_h - 1.5}" rx="{chip_h / 2}" '
-            f'fill="{c["chip_bg"]}" stroke="{c["chip_border"]}" stroke-width="1.5"/>'
-            f'<text x="{chip_pad}" y="26" font-family="{mono}" font-weight="500" font-size="{mono_size}" '
-            f'fill="{c["chip_text"]}">{escape(chip)}</text></g>'
-        )
-        x += cw + chip_gap
-    chips_w = round(x, 1)
-
-    css = (
-        font_faces()
-        + f".r1{{animation:left {icons_w / speed:.2f}s linear infinite}}"
-        + f"@keyframes left{{from{{transform:translate(0px,0px)}}to{{transform:translate(-{icons_w}px,0px)}}}}"
-        + f".r2{{animation:right {chips_w / speed:.2f}s linear infinite}}"
-        + f"@keyframes right{{from{{transform:translate(-{chips_w}px,0px)}}to{{transform:translate(0px,0px)}}}}"
-        + "@media (prefers-reduced-motion:reduce){.r1,.r2{animation:none}}"
-    )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
-<title>Tech stack</title>
-<defs>
-<style>{css}</style>
-<g id="icons">{''.join(icons)}</g>
-<g id="chips">{''.join(chips)}</g>
-<linearGradient id="edge" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.12" stop-color="#fff"/>
-<stop offset="0.88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-</linearGradient>
-<mask id="fade"><rect width="{w}" height="{h}" fill="url(#edge)"/></mask>
-</defs>
-<g mask="url(#fade)">
-<g class="r1"><use href="#icons"/><use href="#icons" x="{icons_w}"/></g>
-<g transform="translate(0 {chips_y})"><g class="r2"><use href="#chips"/><use href="#chips" x="{chips_w}"/></g></g>
-</g>
-</svg>
-"""
 
 
 # --- Hero ---------------------------------------------------------------------------------------
@@ -528,20 +302,13 @@ def render_webp(page: str, query: dict[str, str], size: str, out: Path, scale: i
 
 
 def render_obra_card() -> None:
-    for theme in THEMES:
+    for theme in INK:
         render_webp("obra-card.html", {"theme": theme}, "900,680", OUT / f"card-obra-half-{theme}.webp")
 
 
 def render_stillwater_card() -> None:
-    for theme in THEMES:
+    for theme in INK:
         render_webp("stillwater-card.html", {"theme": theme}, "900,680", OUT / f"card-stillwater-{theme}.webp")
-
-
-def render_thumbs() -> None:
-    for name, card, title in THUMBS:
-        for theme in THEMES:
-            query = {"card": card, "name": title, "theme": theme, "team": "1" if card in TEAM else ""}
-            render_webp("thumb.html", query, "480,300", OUT / f"thumb-{name}-{theme}.webp")
 
 
 def main() -> None:
@@ -549,15 +316,12 @@ def main() -> None:
         render_obra_card()
     if "--stillwater" in sys.argv:
         render_stillwater_card()
-    if "--thumbs" in sys.argv:
-        render_thumbs()  # after the cards, since each thumbnail crops one
     gatchalian_w, lead_w, *ticker_w = measure([
         (NAME[-1][-1], NAME_SIZE, NAME_WEIGHT, NAME_TRACK), (LEAD, LEAD_SIZE, 400, 0),
         *((label, TICKER_SIZE, TICKER_WEIGHT, 0) for label, _ in TICKER),
     ])
-    for theme in THEMES:
+    for theme in INK:
         builds = (
-            ("carousel", carousel), ("stack", stack),
             ("hero", lambda t: hero(t, gatchalian_w, lead_w)),
             ("ticker", lambda t: ticker(t, ticker_w)), ("dot", status_dot),
         )
@@ -565,7 +329,7 @@ def main() -> None:
             path = OUT / f"{name}-{theme}.svg"
             path.write_text(build(theme))
             print(f"{path.relative_to(OUT.parent.parent)}  {path.stat().st_size / 1024:.0f} KB")
-    build_tiles()
+    build_tiles()  # after the cards, since each tile crops one
 
 
 if __name__ == "__main__":
