@@ -9,23 +9,14 @@ Computer Science student at the University of San Carlos in Cebu, Philippines.
 
 ### Work
 
-**[O.B.R.A.](https://github.com/hyuuuan/OBRA)**  
-Our thesis game. Draw a creature to become it, or an object to use it: a CNN reads the sketch and ConceptNet gives it powers.
-
-**[Stillwater](https://stillwater.dcism.org)**  
-Eight CPU scheduling algorithms swim as koi in an ASCII pond, with live Gantt charts and a side-by-side compare.
-
-**[Moodiary](https://github.com/kntucky-y/Moodiary)**  
-Mood tracking and journaling with AI insights, a mood calendar, friends and forums.
-
-**[PickleWhere](https://picklewhere.vercel.app)**  
-Find and book pickleball courts across Metro Cebu, with a portal for court operators.
-
-**[CR8](https://github.com/kntucky-y/CR8)**  
-A Cebu artist marketplace: storefront, cart and wishlist, plus an admin dashboard.
-
-**[Minima Timer](https://github.com/kntucky-y/Minima-Timer)**  
-A minimal countdown timer with circular progress, pause and resume, and a soft bell.
+<p>
+  <a href="https://github.com/hyuuuan/OBRA"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-obra-dark.svg" /><img src=".github/readme/tile-obra-light.svg" width="420" alt="O.B.R.A.: draw a creature to become it, or an object to use it. Our thesis game, built as a team with Godot, Python, PyTorch and ONNX." /></picture></a><!--
+  --><a href="https://stillwater.dcism.org"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-stillwater-dark.svg" /><img src=".github/readme/tile-stillwater-light.svg" width="420" alt="Stillwater: eight CPU scheduling algorithms swim as koi in an ASCII pond. Built as a team with Next.js, TypeScript, Tailwind and Python." /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/Moodiary"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-moodiary-dark.svg" /><img src=".github/readme/tile-moodiary-light.svg" width="420" alt="Moodiary: mood tracking and journaling with AI insights, a mood calendar and forums. Built with Flutter, Node.js, MongoDB and Socket.io." /></picture></a><!--
+  --><a href="https://picklewhere.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-picklewhere-dark.svg" /><img src=".github/readme/tile-picklewhere-light.svg" width="420" alt="PickleWhere: find and book pickleball courts across Metro Cebu, with a portal for court operators. Built with Next.js, TypeScript, MongoDB and Tailwind." /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/CR8"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-cr8-dark.svg" /><img src=".github/readme/tile-cr8-light.svg" width="420" alt="CR8: a Cebu artist marketplace with a storefront, cart, wishlist and admin dashboard. Built with React, TypeScript, Tailwind and PHP." /></picture></a><!--
+  --><a href="https://github.com/kntucky-y/Minima-Timer"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/tile-minima-dark.svg" /><img src=".github/readme/tile-minima-light.svg" width="420" alt="Minima Timer: a minimal countdown timer with circular progress and a soft bell. Built with React, Vite and Web Audio." /></picture></a>
+</p>
 
 ### Stack
 
