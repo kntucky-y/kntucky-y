@@ -16,6 +16,7 @@ Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter, Jet
 from __future__ import annotations
 
 import base64
+import json
 import subprocess
 import sys
 from html import escape
@@ -261,6 +262,119 @@ def stack(theme: str) -> str:
 """
 
 
+# --- Hero ---------------------------------------------------------------------------------------
+# Ink on GitHub's own page colour plus one mint accent. The SVG has no background, so it sits on
+# GitHub's light or dark page without a box around it.
+
+INK = {
+    "light": {"ink": "#141716", "muted": "#6b716e", "mint": "#5fc192"},
+    "dark": {"ink": "#ecefea", "muted": "#9aa19d", "mint": "#8fd3ae"},
+}
+DISPLAY = "'Bricolage Grotesque',sans-serif"
+
+NAME = (("Kent", "Jester"), ("Gatchalian",))
+NAME_SIZE, NAME_WEIGHT, NAME_TRACK = 176, 700, -0.035
+LEAD = "I build "
+PHRASES = ["games.", "web apps.", "mobile apps.", "apps with LLMs inside."]
+LEAD_SIZE = 50
+
+
+def bricolage_face() -> str:
+    font = data_uri(SRC / "fonts/bricolage-latin.woff2", "font/woff2")
+    return f'@font-face{{font-family:"Bricolage Grotesque";src:url({font}) format("woff2");font-weight:200 800}}'
+
+
+def measure(runs: list[tuple[str, float, int, float]]) -> list[float]:
+    """Advance widths of (text, size, weight, tracking in em) runs of Bricolage, from headless Chrome.
+
+    SVG text cannot report its own width to the file that holds it, so anything placed right
+    after a run (the mint full stop, the ticker's separators) needs the width up front.
+    """
+    spans = "".join(
+        f'<span style="font-size:{size}px;font-weight:{weight};letter-spacing:{track}em">{escape(text)}</span>'
+        for text, size, weight, track in runs
+    )
+    page = SRC / "_measure.html"
+    page.write_text(
+        "<!doctype html><meta charset='utf-8'><style>@font-face{font-family:'Bricolage Grotesque';"
+        "src:url('fonts/bricolage-latin.woff2') format('woff2');font-weight:200 800}"
+        "span{font-family:'Bricolage Grotesque';white-space:pre;position:absolute}</style>"
+        f"<body>{spans}<pre id=out></pre><script>document.fonts.ready.then(()=>{{out.textContent="
+        "'@@'+JSON.stringify([...document.querySelectorAll('span')].map(s=>s.getBoundingClientRect().width))+'@@'})"
+        "</script>"
+    )
+    try:
+        dom = subprocess.run(
+            [CHROME, "--headless=new", "--disable-gpu", "--allow-file-access-from-files",
+             "--virtual-time-budget=3000", "--dump-dom", page.as_uri()],
+            check=True, capture_output=True, text=True,
+        ).stdout
+    finally:
+        page.unlink()
+    return json.loads(dom.split("@@")[1])
+
+
+def hero(theme: str, gatchalian_w: float, lead_w: float) -> str:
+    """The name outlines itself like a pen drawing, then fills with ink; a mint full stop lands
+    last, and a line under it cycles through what gets built."""
+    c = INK[theme]
+    w, h = 1000, 452
+    base1, base2, base3 = 146, 310, 420
+    dash = 1100  # longer than any one glyph outline, so each letter draws in full
+
+    words, k = [], 0
+    for line, base in zip(NAME, (base1, base2)):
+        spans = []
+        for word in line:
+            spans.append(f'<tspan class="nw" style="animation-delay:{k * 0.22:.2f}s">{escape(word)}</tspan>')
+            k += 1
+        words.append(f'<text x="0" y="{base}">{" ".join(spans)}</text>')
+
+    r = 14
+    dot = f'<circle class="stop" cx="{gatchalian_w + r + 2:.1f}" cy="{base2 - r}" r="{r}" fill="{c["mint"]}"/>'
+
+    hold, move = 2.6, 0.5
+    step = hold + move
+    cycle = step * len(PHRASES)
+    start = 3.1
+    a, b, d = move / cycle * 100, step / cycle * 100, (step + move) / cycle * 100
+    phrases = "".join(
+        f'<text class="ph{" p0" if i == 0 else ""}" x="{lead_w:.1f}" y="{base3}" '
+        f'style="animation-delay:{start + i * step:.2f}s">{escape(p)}</text>'
+        for i, p in enumerate(PHRASES)
+    )
+
+    css = (
+        bricolage_face()
+        + f"text{{font-family:{DISPLAY}}}"
+        + f".name{{font-size:{NAME_SIZE}px;font-weight:{NAME_WEIGHT};letter-spacing:{NAME_TRACK}em}}"
+        + f".nw{{fill:{c['ink']};stroke:{c['ink']};stroke-width:1.6;stroke-linejoin:round;"
+        f"stroke-opacity:0;stroke-dasharray:{dash};animation:draw 3s {EASE} both}}"
+        # The stroke eases in and out, like a pen speeding up and settling; the fill uses EASE.
+        + f"@keyframes draw{{0%{{stroke-dashoffset:{dash};stroke-opacity:1;fill-opacity:0;"
+        "animation-timing-function:cubic-bezier(0.45,0,0.25,1)}"
+        "55%{stroke-dashoffset:0;stroke-opacity:1;fill-opacity:0}"
+        "85%{stroke-opacity:1;fill-opacity:1}100%{stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}}"
+        + f".stop{{transform-box:fill-box;transform-origin:center;animation:pop .6s {EASE} 2.7s both}}"
+        + "@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}"
+        + f".lead{{font-size:{LEAD_SIZE}px;font-weight:400}}"
+        + f".lead text{{fill:{c['muted']}}}.lead .ph{{fill:{c['ink']};opacity:0;animation:ph {cycle:g}s {EASE} infinite both}}"
+        + ".lead .p0{opacity:1}"
+        + f"@keyframes ph{{0%{{opacity:0;transform:translate(0px,20px)}}{pct(a)}{{opacity:1;transform:translate(0px,0px)}}"
+        f"{pct(b)}{{opacity:1;transform:translate(0px,0px)}}{pct(d)}{{opacity:0;transform:translate(0px,-20px)}}"
+        "100%{opacity:0;transform:translate(0px,-20px)}}"
+        + "@media (prefers-reduced-motion:reduce){.nw,.stop,.lead .ph{animation:none}}"
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
+<title>Kent Jester Gatchalian. I build games, web apps, mobile apps, and apps with LLMs inside.</title>
+<style>{css}</style>
+<g class="name">{''.join(words)}</g>
+{dot}
+<g class="lead"><text x="0" y="{base3}">{escape(LEAD.strip())}</text>{phrases}</g>
+</svg>
+"""
+
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -301,8 +415,15 @@ def main() -> None:
         render_stillwater_card()
     if "--thumbs" in sys.argv:
         render_thumbs()  # after the cards, since each thumbnail crops one
+    gatchalian_w, lead_w = measure([
+        (NAME[-1][-1], NAME_SIZE, NAME_WEIGHT, NAME_TRACK), (LEAD, LEAD_SIZE, 400, 0),
+    ])
     for theme in THEMES:
-        for name, build in (("carousel", carousel), ("stack", stack)):
+        builds = (
+            ("carousel", carousel), ("stack", stack),
+            ("hero", lambda t: hero(t, gatchalian_w, lead_w)),
+        )
+        for name, build in builds:
             path = OUT / f"{name}-{theme}.svg"
             path.write_text(build(theme))
             print(f"{path.relative_to(OUT.parent.parent)}  {path.stat().st_size / 1024:.0f} KB")
