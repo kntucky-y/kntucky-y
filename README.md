@@ -17,12 +17,7 @@
 </a>
 
 <p align="center">
-  <a href="https://github.com/hyuuuan/OBRA"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-obra-dark.webp" /><img src=".github/readme/thumb-obra-light.webp" width="16.66%" alt="O.B.R.A." /></picture></a><!--
-  --><a href="https://stillwater.dcism.org"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-stillwater-dark.webp" /><img src=".github/readme/thumb-stillwater-light.webp" width="16.66%" alt="Stillwater" /></picture></a><!--
-  --><a href="https://github.com/kntucky-y/Moodiary"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-moodiary-dark.webp" /><img src=".github/readme/thumb-moodiary-light.webp" width="16.66%" alt="Moodiary" /></picture></a><!--
-  --><a href="https://picklewhere.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-picklewhere-dark.webp" /><img src=".github/readme/thumb-picklewhere-light.webp" width="16.66%" alt="PickleWhere" /></picture></a><!--
-  --><a href="https://github.com/kntucky-y/CR8"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-cr8-dark.webp" /><img src=".github/readme/thumb-cr8-light.webp" width="16.66%" alt="CR8" /></picture></a><!--
-  --><a href="https://github.com/kntucky-y/Minima-Timer"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-minima-dark.webp" /><img src=".github/readme/thumb-minima-light.webp" width="16.66%" alt="Minima Timer" /></picture></a>
+  <a href="https://github.com/hyuuuan/OBRA">O.B.R.A.</a>&ensp;·&ensp;<a href="https://stillwater.dcism.org">Stillwater</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/Moodiary">Moodiary</a>&ensp;·&ensp;<a href="https://picklewhere.vercel.app">PickleWhere</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/CR8">CR8</a>&ensp;·&ensp;<a href="https://github.com/kntucky-y/Minima-Timer">Minima Timer</a>
 </p>
 
 <br />
