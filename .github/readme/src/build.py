@@ -427,6 +427,25 @@ def ticker(theme: str, widths: list[float]) -> str:
 """
 
 
+# --- Status dot ---------------------------------------------------------------------------------
+# A small mint dot with a slow ring breathing out of it, set inline before the "Now" line.
+
+def status_dot(theme: str) -> str:
+    mint = INK[theme]["mint"]
+    css = (
+        f".ring{{transform-box:fill-box;transform-origin:center;animation:ring 2.4s {EASE} infinite}}"
+        "@keyframes ring{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}"
+        "@media (prefers-reduced-motion:reduce){.ring{animation:none;opacity:0}}"
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<title>Live</title>
+<style>{css}</style>
+<circle class="ring" cx="12" cy="12" r="4.5" fill="{mint}"/>
+<circle cx="12" cy="12" r="4.5" fill="{mint}"/>
+</svg>
+"""
+
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -475,7 +494,7 @@ def main() -> None:
         builds = (
             ("carousel", carousel), ("stack", stack),
             ("hero", lambda t: hero(t, gatchalian_w, lead_w)),
-            ("ticker", lambda t: ticker(t, ticker_w)),
+            ("ticker", lambda t: ticker(t, ticker_w)), ("dot", status_dot),
         )
         for name, build in builds:
             path = OUT / f"{name}-{theme}.svg"
