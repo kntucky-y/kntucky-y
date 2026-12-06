@@ -1,7 +1,11 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.webp" />
-  <img src=".github/readme/header-light.webp" width="100%" alt="Kent Jester Gatchalian. Computer Science student building games, web and mobile apps, and working toward AI automation. Cebu, Philippines. University of San Carlos." />
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.webp" />
+    <img src=".github/readme/header-light.webp" width="100%" alt="Kent Jester Gatchalian. Computer Science student building games, web and mobile apps, and working toward AI automation. Cebu, Philippines. University of San Carlos." />
+  </picture>
+</p>
+
+<br />
 
 ### Featured work
 
@@ -21,12 +25,18 @@
   --><a href="https://github.com/kntucky-y/Minima-Timer"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/thumb-minima-dark.webp" /><img src=".github/readme/thumb-minima-light.webp" width="16.66%" alt="Minima Timer" /></picture></a>
 </p>
 
+<br />
+
 ### Toolbox
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stack-dark.svg" />
-  <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack, scrolling: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stack-dark.svg" />
+    <img src=".github/readme/stack-light.svg" width="100%" alt="Tech stack, scrolling: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
+  </picture>
+</p>
+
+<br />
 
 ### Right now
 
