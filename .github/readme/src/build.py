@@ -446,15 +446,66 @@ def status_dot(theme: str) -> str:
 """
 
 
+# --- Work tiles ---------------------------------------------------------------------------------
+# One image per project, so each can be its own link. 420 wide: two fit GitHub's 846px README
+# column side by side, and on a phone each takes a row at close to full size. The tile is laid out
+# in tile.html (real text wrapping), rendered at 2x, then wrapped in an SVG that fades it up.
+
+# (file name, card slug, name, description, skillicons ids, techs with no icon, team project)
+WORK = [
+    ("obra", "obra-half", "O.B.R.A.", "Draw a creature to become it, or an object to use it. Our thesis game.",
+     ["godot", "py", "pytorch"], ["ONNX"], True),
+    ("stillwater", "stillwater", "Stillwater", "Eight CPU scheduling algorithms swim as koi in an ASCII pond.",
+     ["nextjs", "ts", "tailwind", "py"], [], True),
+    ("moodiary", "moodiary", "Moodiary", "Mood tracking and journaling with AI insights, a mood calendar and forums.",
+     ["flutter", "nodejs", "mongodb"], ["Socket.io"], False),
+    ("picklewhere", "picklewhere", "PickleWhere", "Find and book pickleball courts across Metro Cebu, with a portal for court operators.",
+     ["nextjs", "ts", "mongodb", "tailwind"], [], False),
+    ("cr8", "cr8", "CR8", "A Cebu artist marketplace with a storefront, cart, wishlist and admin dashboard.",
+     ["react", "ts", "tailwind", "php"], [], False),
+    ("minima", "minima", "Minima Timer", "A minimal countdown timer with circular progress and a soft bell.",
+     ["react", "vite"], ["Web Audio"], False),
+]
+TILE_W, TILE_H = 420, 326
+
+
+def tile(theme: str, index: int, raster: Path, title: str) -> str:
+    href = data_uri(raster, "image/webp")
+    css = (
+        f".t{{animation:rise .8s {EASE} {0.15 + index * 0.09:.2f}s both}}"
+        "@keyframes rise{from{opacity:0;transform:translate(0px,20px)}to{opacity:1;transform:translate(0px,0px)}}"
+        "@media (prefers-reduced-motion:reduce){.t{animation:none}}"
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {TILE_W} {TILE_H}" width="{TILE_W}" height="{TILE_H}">
+<title>{escape(title)}</title>
+<style>{css}</style>
+<image class="t" href="{href}" width="{TILE_W}" height="{TILE_H}"/>
+</svg>
+"""
+
+
+def build_tiles() -> None:
+    for i, (name, card, title, desc, icons, extra, team) in enumerate(WORK):
+        for theme in INK:
+            raster = SRC / f"_tile-{name}-{theme}.webp"
+            query = {"card": card, "name": title, "desc": desc, "icons": ",".join(icons),
+                     "extra": ",".join(extra), "team": "1" if team else "", "theme": theme}
+            render_webp("tile.html", query, f"{TILE_W},{TILE_H}", raster, scale=2)
+            path = OUT / f"tile-{name}-{theme}.svg"
+            path.write_text(tile(theme, i, raster, f"{title}. {desc}"))
+            raster.unlink()
+            print(f"{path.relative_to(OUT.parent.parent)}  {path.stat().st_size / 1024:.0f} KB")
+
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
-def render_webp(page: str, query: dict[str, str], size: str, out: Path) -> None:
+def render_webp(page: str, query: dict[str, str], size: str, out: Path, scale: int = 1) -> None:
     """Screenshot src/<page>?<query> in headless Chrome at <size> and save it to <out> as WebP."""
     png = SRC / f"{out.stem}.png"
     subprocess.run([
         CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-        "--default-background-color=00000000", "--force-device-scale-factor=1", f"--window-size={size}",
+        "--default-background-color=00000000", f"--force-device-scale-factor={scale}", f"--window-size={size}",
         "--virtual-time-budget=3000", f"--screenshot={png}", f"{(SRC / page).as_uri()}?{urlencode(query)}",
     ], check=True, capture_output=True)
     subprocess.run(["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", str(png), "-o", str(out)], check=True)
@@ -500,6 +551,7 @@ def main() -> None:
             path = OUT / f"{name}-{theme}.svg"
             path.write_text(build(theme))
             print(f"{path.relative_to(OUT.parent.parent)}  {path.stat().st_size / 1024:.0f} KB")
+    build_tiles()
 
 
 if __name__ == "__main__":

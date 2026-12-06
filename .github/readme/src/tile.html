@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Renders one project tile for the Work section: the cover cropped from the project's 900x680
+  card, its name, a two-line description and its tech logos. Tiles are 420 wide so two sit side
+  by side in GitHub's 846px README column and one per row on phones, never scaled up.
+  Rendered at 2x by `python3 build.py` with headless Chrome:
+  tile.html?card=<slug>&name=<name>&desc=<text>&icons=<id,id>&extra=<text,text>&team=1&theme=light|dark
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-latin.woff2") format("woff2"); font-weight: 200 800; }
+  :root { --ink: #141716; --muted: #6b716e; --mint: #5fc192; --hair: rgba(20, 23, 22, 0.1); }
+  :root[data-theme="dark"] { --ink: #ecefea; --muted: #9aa19d; --mint: #8fd3ae; --hair: rgba(236, 239, 234, 0.12); }
+  html, body { margin: 0; background: transparent; }
+  /* 396 of the 420 width is content; the last 24 is the gap to the tile beside it. */
+  .tile { position: absolute; left: 0; top: 0; width: 396px; font-family: "Bricolage Grotesque", sans-serif; }
+  /* The card's cover sits at x 35, y 15, 830x334 in its 900x680 art. Scaled by 396/830. */
+  .cover {
+    width: 396px; height: 160px; border-radius: 16px;
+    background-size: 429.4px 324.4px; background-position: -16.7px -7.2px;
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 18px; }
+  .name { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+  .team { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .team::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  .team[hidden] { display: none; }
+  .desc {
+    margin-top: 8px; height: 44px; font-size: 16px; line-height: 22px; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .stack { display: flex; align-items: center; gap: 8px; margin-top: 14px; height: 24px; }
+  .stack img { width: 24px; height: 24px; }
+  .stack span { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+</style>
+<script>
+  const params = new URLSearchParams(location.search);
+  const theme = params.get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+</script>
+</head>
+<body>
+  <div class="tile">
+    <div class="cover" id="cover"></div>
+    <div class="head"><span class="name" id="name"></span><span class="team" id="team" hidden>Team</span></div>
+    <div class="desc" id="desc"></div>
+    <div class="stack" id="stack"></div>
+  </div>
+  <script>
+    document.getElementById("cover").style.backgroundImage = `url("../card-${params.get("card")}-${theme}.webp")`;
+    document.getElementById("name").textContent = params.get("name");
+    document.getElementById("desc").textContent = params.get("desc");
+    document.getElementById("team").hidden = params.get("team") !== "1";
+    const stack = document.getElementById("stack");
+    for (const id of (params.get("icons") || "").split(",").filter(Boolean)) {
+      const img = document.createElement("img");
+      img.src = `icons/${id}-${theme}.svg`;
+      stack.append(img);
+    }
+    for (const label of (params.get("extra") || "").split(",").filter(Boolean)) {
+      const span = document.createElement("span");
+      span.textContent = label;
+      stack.append(span);
+    }
+  </script>
+</body>
+</html>
