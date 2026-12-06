@@ -10,7 +10,7 @@ embedded as a data URI (an SVG loaded as an image cannot fetch anything).
     python3 .github/readme/src/build.py --stillwater  # also re-render card-stillwater-*.webp (needs Chrome + cwebp)
     python3 .github/readme/src/build.py --thumbs  # also re-render thumb-*.webp (needs Chrome + cwebp)
 
-Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter and JetBrains Mono (OFL).
+Standard library only. Icons are from skillicons.dev (MIT), fonts are Inter, JetBrains Mono and Bricolage Grotesque (OFL).
 """
 
 from __future__ import annotations
