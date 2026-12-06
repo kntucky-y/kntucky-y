@@ -29,7 +29,6 @@
 
 ### Right now
 
-- Building **Level 5 (Mayon)** of [O.B.R.A.](https://github.com/hyuuuan/OBRA), our thesis game
 - Getting deeper into **AI automation** and putting LLMs to work inside real apps
 
 <br />
