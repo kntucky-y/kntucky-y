@@ -99,7 +99,8 @@ def carousel(theme: str) -> str:
     w, h = 1000, 470
     cw, ch = 540, 408  # card art is 900x680
     cy = 4 + ch / 2
-    side_scale, side_dx, far_dx, side_opacity = 0.86, 504, 1010, 0.62
+    # side_dx leaves about 50 units of air between the active card and its neighbours.
+    side_scale, side_dx, far_dx, side_opacity = 0.86, 552, 1104, 0.62
 
     def pose(pos: int) -> str:
         dx = {0: 0, 1: side_dx, -1: -side_dx, 2: far_dx, -2: -far_dx}[pos]
