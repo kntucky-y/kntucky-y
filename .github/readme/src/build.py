@@ -199,13 +199,14 @@ def carousel(theme: str) -> str:
 
 def stack(theme: str) -> str:
     c = THEMES[theme]
-    w, h = 1000, 196
+    w, h = 1000, 216
     speed = 48  # user units per second, the same for both rows so they feel like one belt
-    tile, tile_gap = 80, 36
+    # Gaps are kept wide on purpose so the belt reads as a calm row, not a packed strip.
+    tile, tile_gap = 80, 56
     mono_size = 17
     mono_adv = 0.6 * mono_size  # JetBrains Mono advance is 600/1000 em
-    chip_h, chip_pad, chip_gap = 40, 18, 14
-    chips_y = 148
+    chip_h, chip_pad, chip_gap = 40, 18, 24
+    chips_y = 168
     sans = "Inter,-apple-system,'Segoe UI',sans-serif"
     mono = "'JetBrains Mono',ui-monospace,Menlo,monospace"
 
