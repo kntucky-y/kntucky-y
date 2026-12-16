@@ -252,6 +252,8 @@ WORK = [
      ["nextjs", "ts", "mongodb", "tailwind"], [], True),
     ("cr8", "cr8", "CR8", "A Cebu artist marketplace with a storefront, cart, wishlist and admin dashboard.",
      ["react", "ts", "tailwind", "php"], [], True),
+    ("santacircle", "santacircle", "SantaCircle", "Run a Secret Santa from the group chat: one link, one draw, and nobody peeks.",
+     ["nextjs", "ts", "tailwind"], ["Supabase"], False),
     ("minima", "minima", "Minima Timer", "A minimal countdown timer with circular progress and a soft bell.",
      ["react", "vite"], ["Web Audio"], False),
 ]
