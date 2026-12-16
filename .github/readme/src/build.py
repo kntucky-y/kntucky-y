@@ -8,6 +8,7 @@ data URI (an SVG loaded as an image cannot fetch anything), in a light and a dar
     python3 .github/readme/src/build.py               # rebuild every SVG (needs Chrome + cwebp)
     python3 .github/readme/src/build.py --obra        # also re-render card-obra-half-*.webp
     python3 .github/readme/src/build.py --stillwater  # also re-render card-stillwater-*.webp
+    python3 .github/readme/src/build.py --santacircle # also re-render card-santacircle-*.webp
 
 Standard library only. Icons are from skillicons.dev (MIT); fonts are Bricolage Grotesque, plus
 Inter and JetBrains Mono in the two card templates (all OFL).
@@ -311,11 +312,18 @@ def render_stillwater_card() -> None:
         render_webp("stillwater-card.html", {"theme": theme}, "900,680", OUT / f"card-stillwater-{theme}.webp")
 
 
+def render_santacircle_card() -> None:
+    for theme in INK:
+        render_webp("santacircle-card.html", {"theme": theme}, "900,680", OUT / f"card-santacircle-{theme}.webp")
+
+
 def main() -> None:
     if "--obra" in sys.argv:
         render_obra_card()
     if "--stillwater" in sys.argv:
         render_stillwater_card()
+    if "--santacircle" in sys.argv:
+        render_santacircle_card()
     gatchalian_w, lead_w, *ticker_w = measure([
         (NAME[-1][-1], NAME_SIZE, NAME_WEIGHT, NAME_TRACK), (LEAD, LEAD_SIZE, 400, 0),
         *((label, TICKER_SIZE, TICKER_WEIGHT, 0) for label, _ in TICKER),
