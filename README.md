@@ -24,7 +24,7 @@ Computer Science student at the University of San Carlos in Cebu, Philippines.
 <p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ticker-dark.svg" />
-    <img src=".github/readme/ticker-light.svg" width="100%" alt="Stack: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend." />
+    <img src=".github/readme/ticker-light.svg" width="100%" alt="Stack: TypeScript, JavaScript, Python, Dart, Java, C#, PHP, C, React, Next.js, Tailwind, Vite, HTML, CSS, Flutter, .NET MAUI, Godot, Node.js, Express, FastAPI, MongoDB, Firebase, PyTorch, Vercel, Git, GitHub, VS Code, Postman, Socket.io, Mongoose, ONNX, ConceptNet, Groq, Llama, Gemini, GPT, Claude, DigitalOcean, Render, Railway, Google Places, OpenStreetMap, Firebase Cloud Messaging, Resend, Supabase." />
   </picture>
 </p>
 

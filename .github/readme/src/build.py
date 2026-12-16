@@ -166,7 +166,7 @@ TICKER = [
     ("Socket.io", None), ("Mongoose", None), ("ONNX", None), ("ConceptNet", None), ("Groq", None),
     ("Llama", None), ("Gemini", None), ("GPT", None), ("Claude", None), ("DigitalOcean", None),
     ("Render", None), ("Railway", None), ("Google Places", None), ("OpenStreetMap", None),
-    ("Firebase Cloud Messaging", None), ("Resend", None),
+    ("Firebase Cloud Messaging", None), ("Resend", None), ("Supabase", None),
 ]
 TICKER_SIZE, TICKER_WEIGHT = 34, 500
 
